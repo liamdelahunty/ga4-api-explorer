@@ -156,8 +156,8 @@ You can bypass the interactive menus by providing arguments directly on the comm
 
 Here is a list of the reports currently available and what they provide:
 
-*   **AI Traffic Acquisition Report:** Isolates and details traffic from known AI discovery tools and chatbots (e.g., ChatGPT, Gemini, Perplexity), helping you measure your visibility in generative search.
-*   **All Properties AI Traffic Collation:** Collates traffic (Active Users) from known AI discovery tools and chatbots across all available GA4 properties, displaying them in a side-by-side matrix grid for direct comparison.
+*   **AI Traffic Acquisition Report:** Isolates and details traffic from known AI discovery tools and chatbots (e.g., ChatGPT, Gemini, Perplexity), helping you measure your visibility in generative search. For identification rules and regex specifications, see the **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
+*   **All Properties AI Traffic Collation:** Collates traffic (Active Users) from known AI discovery tools and chatbots across all available GA4 properties, displaying them in a side-by-side matrix grid for direct comparison. Details on collation and source matching are documented in the **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
 *   **Channel Performance Trends:** An interactive HTML report that uses the `yearMonth` dimension to track traffic and leads for each channel over time, featuring a built-in line chart.
 *   **Channel Traffic by Hour Report:** Provides a breakdown of traffic distribution by hour of the day (00-23) for different acquisition channels, including sessions, active users, and engagement rate.
 *   **Channel Overview Report:** Shows sessions, engaged sessions, engagement rate, active users, and leads, broken down by GA4 default channel groupings.

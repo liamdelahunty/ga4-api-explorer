@@ -1,0 +1,105 @@
+# GA4 AI Traffic Identification & Collation Guide
+
+This guide details how artificial intelligence (AI) agents, chatbots, and generative search discovery tools are identified, queried, and collated within the GA4 API Explorer project.
+
+---
+
+## 1. Overview & Architecture
+
+Tracking referral traffic from generative artificial intelligence tools (such as ChatGPT, Perplexity, and Google Gemini) is a core part of Generative Engine Optimisation (GEO).
+
+In this repository, AI traffic analysis is delivered via two complementary modules:
+
+1. **[`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py)**: The single-property extraction engine that queries the GA4 Data API using a regular expression filter on `sessionSource`.
+2. **[`reports/all_properties_ai_traffic_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_traffic_report.py)**: The cross-property collation engine that executes the single-property report across all accessible GA4 properties and aggregates the data into a side-by-side comparison matrix.
+
+---
+
+## 2. Identification Process
+
+### Dimension and Filter Configuration
+
+AI sources are identified at the query layer via the Google Analytics Data API (`RunReportRequest`). 
+
+* **Target Dimension**: `sessionSource` (the source from which the session originated, typically extracted from the HTTP `Referer` header).
+* **Secondary Dimension**: `sessionMedium` (e.g. `referral`).
+* **Match Mechanism**: `Filter.StringFilter.MatchType.PARTIAL_REGEXP` (case-insensitive substring/regex match against the session source string).
+
+### Detection Regular Expression
+
+The identification pattern is defined in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L10):
+
+```regex
+chatgpt|openai|perplexity|gemini\.google|anthropic|claude|copilot|bard\.google
+```
+
+### Covered AI Discovery Tools & Agents
+
+| Regex Token | Targeted Tool / Platform | Typical Matching GA4 Session Sources |
+| :--- | :--- | :--- |
+| `chatgpt` | OpenAI ChatGPT | `chatgpt.com`, `android-app://com.openai.chatgpt` |
+| `openai` | OpenAI Platform & services | `openai.com`, `chat.openai.com` |
+| `perplexity` | Perplexity AI search engine | `perplexity.ai`, `labs.perplexity.ai` |
+| `gemini\.google` | Google Gemini | `gemini.google.com` |
+| `anthropic` | Anthropic corporate / research domains | `anthropic.com` |
+| `claude` | Anthropic Claude chatbot | `claude.ai` |
+| `copilot` | Microsoft Copilot / Bing AI | `copilot.microsoft.com` |
+| `bard\.google` | Google Bard (legacy referrer for Gemini) | `bard.google.com` |
+
+---
+
+## 3. Metrics Evaluated
+
+### Single Property Report (`ai_traffic_acquisition_report.py`)
+
+When queried for an individual property, the report retrieves:
+* `totalUsers`
+* `activeUsers`
+* `sessions`
+* `engagedSessions`
+* `engagementRate`
+* `conversions`
+
+### All Properties Collation Report (`all_properties_ai_traffic_report.py`)
+
+When collating across all properties, the collation specifically isolates:
+* **Metric**: `activeUsers` (extracted from column index 3 of each property's results).
+* **Dimension**: `sessionSource` (extracted from column index 0).
+
+---
+
+## 4. Cross-Property Collation Logic
+
+The collation process executed by [`reports/all_properties_ai_traffic_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_traffic_report.py) follows these sequential steps:
+
+1. **Property Discovery**:
+   - Calls `get_properties()`, which checks `cache/properties_cache.json`.
+   - If the cache is absent or invalid, it falls back to the GA4 Admin API via `ga4_client.get_admin_client().list_properties()`.
+2. **Sequential Querying**:
+   - Iterates through each property ID and invokes `run_single_ai_report(p_id, data_client, start_date, end_date)`.
+3. **Dynamic Source Aggregation**:
+   - For every row returned by a property, the script reads `agent_source = row[0]` and `active_users = row[3]`.
+   - It stores the active user count in a nested dictionary: `property_data[p_id]["agents"][agent_source]`.
+   - It records the agent in a set: `ai_agents.add(agent_source)`. This ensures that any AI agent present in at least one property dynamically becomes a column in the final report.
+4. **Matrix Construction**:
+   - Properties are sorted alphabetically by display name.
+   - Discovered AI agents are sorted alphabetically.
+   - Column headers are constructed as: `["Property"] + sorted_agents + ["Total"]`.
+   - Rows are populated with the active user counts for each discovered agent (filling with `0` if a property received no traffic from that agent), followed by the row total for that property.
+5. **Presentation & Rendering**:
+   - Passed to [`output_manager.py`](file:///home/liamvictor/projects/ga4-api-explorer/output_manager.py) and rendered with [`templates/all-properties-ai-traffic-report-template.html`](file:///home/liamvictor/projects/ga4-api-explorer/templates/all-properties-ai-traffic-report-template.html).
+   - Generates summary KPI cards (Properties analysed, AI Agents detected, Total Active Users, Top AI Agent, Top Property) and an AI Source Summary table.
+
+---
+
+## 5. Limitations & Future Considerations
+
+* **Referrer Stripping**: GA4 attribution relies on HTTP referrer headers or tagged campaign parameters. When an AI tool does not transmit a referrer header or opens links within stripped mobile web views, traffic may be classified under `(direct) / (none)` rather than the AI agent.
+* **Emerging AI Engines**: New generative search engines and chatbots continue to launch. The regex should be expanded as new referral patterns emerge. Potential future additions:
+  - DeepSeek (`deepseek`)
+  - Grok / xAI (`grok\.com`, `x\.ai`)
+  - Meta AI (`meta\.ai`)
+  - Mistral / Le Chat (`mistral\.ai`)
+  - DuckDuckGo AI (`duckduckgo`)
+* **Extending the Pattern**:
+  To add a new AI source, update the `ai_regex` pattern in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L10). Both the single-property report and the all-properties collation report will automatically detect and integrate the new source.

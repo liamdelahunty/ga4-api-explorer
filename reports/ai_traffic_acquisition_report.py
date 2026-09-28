@@ -4,6 +4,9 @@ def run_report(property_id, data_client, start_date, end_date):
     """
     Runs an AI Traffic Acquisition report.
     This report filters traffic to show only known AI tools (e.g., ChatGPT, Gemini, Perplexity).
+
+    AI sources are identified by matching sessionSource with PARTIAL_REGEXP against ai_regex.
+    For full documentation on identification logic and covered agents, see resources/ai-traffic-identification-guide.md.
     """
     
     # Regex pattern for known AI tools

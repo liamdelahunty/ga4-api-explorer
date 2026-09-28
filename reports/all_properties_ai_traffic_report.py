@@ -38,6 +38,15 @@ def run_report(property_id, data_client, start_date, end_date):
     """
     Runs an AI Traffic Acquisition Collation report across all properties.
     Note: The first parameter (property_id) is ignored as we query all properties.
+
+    Identification & Collation Process:
+    1. Discovers accessible GA4 properties (via cache/properties_cache.json or GA4 Admin API).
+    2. Runs reports.ai_traffic_acquisition_report for each property to isolate traffic
+       matching known AI tools (via sessionSource regex: chatgpt|openai|perplexity|gemini\\.google|anthropic|claude|copilot|bard\\.google).
+    3. Aggregates Active Users per AI source for each property and dynamically collates all
+       discovered AI agents as comparative columns in a property matrix grid.
+
+    For full documentation, see resources/ai-traffic-identification-guide.md.
     """
     properties = get_properties()
     if not properties:
