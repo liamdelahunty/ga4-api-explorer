@@ -19,15 +19,19 @@ In this repository, AI traffic analysis is delivered via two complementary modul
 
 ### Dimension and Filter Configuration
 
-AI sources are identified at the query layer via the Google Analytics Data API (`RunReportRequest`). 
+AI traffic is identified at the query layer via the Google Analytics Data API (`RunReportRequest`) using a combined `or_group` filter:
 
-* **Target Dimension**: `sessionSource` (the source from which the session originated, typically extracted from the HTTP `Referer` header).
-* **Secondary Dimension**: `sessionMedium` (e.g. `referral`).
-* **Match Mechanism**: `Filter.StringFilter.MatchType.PARTIAL_REGEXP` (case-insensitive substring/regex match against the session source string).
+* **Target Dimensions**:
+  * `sessionMedium`: GA4's native AI Assistant medium (`ai-assistant`).
+  * `sessionSource`: The source from which the session originated (typically extracted from the HTTP `Referer` header).
+* **Match Mechanism**:
+  * `sessionMedium`: `Filter.StringFilter.MatchType.EXACT` matching `ai-assistant`.
+  * `sessionSource`: `Filter.StringFilter.MatchType.PARTIAL_REGEXP` matching against `AI_REGEX`.
+  * The two criteria are joined in a `FilterExpression(or_group=...)`, ensuring sessions are captured if GA4 classifies them under the `ai-assistant` medium or if their source matches known AI tools.
 
 ### Detection Regular Expression
 
-The identification pattern is defined in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L10):
+The identification pattern is defined in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L12):
 
 ```regex
 chatgpt|openai|perplexity|gemini\.google|anthropic|claude|copilot|bard\.google
@@ -62,9 +66,9 @@ When queried for an individual property, the report retrieves:
 
 ### All Properties Collation Report (`all_properties_ai_traffic_report.py`)
 
-When collating across all properties, the collation specifically isolates:
+When collating across all properties, the collation isolates:
 * **Metric**: `activeUsers` (extracted from column index 3 of each property's results).
-* **Dimension**: `sessionSource` (extracted from column index 0).
+* **Dimensions**: `sessionSource` (column index 0) and `sessionMedium` (column index 1, used as a fallback if the source is generic or unset).
 
 ---
 
@@ -78,9 +82,10 @@ The collation process executed by [`reports/all_properties_ai_traffic_report.py`
 2. **Sequential Querying**:
    - Iterates through each property ID and invokes `run_single_ai_report(p_id, data_client, start_date, end_date)`.
 3. **Dynamic Source Aggregation**:
-   - For every row returned by a property, the script reads `agent_source = row[0]` and `active_users = row[3]`.
-   - It stores the active user count in a nested dictionary: `property_data[p_id]["agents"][agent_source]`.
-   - It records the agent in a set: `ai_agents.add(agent_source)`. This ensures that any AI agent present in at least one property dynamically becomes a column in the final report.
+   - For every row returned by a property, the script reads `agent_source = row[0]`, `medium = row[1]`, and `active_users = row[3]`.
+   - Determines the agent label (using `agent_source`, or defaulting to `ai-assistant` if the source is generic `(direct)` / `(not set)` with an `ai-assistant` medium).
+   - It stores the active user count in a nested dictionary: `property_data[p_id]["agents"][agent_name]`.
+   - It records the agent in a set: `ai_agents.add(agent_name)`. This ensures that any AI agent present in at least one property dynamically becomes a column in the final report.
 4. **Matrix Construction**:
    - Properties are sorted alphabetically by display name.
    - Discovered AI agents are sorted alphabetically.

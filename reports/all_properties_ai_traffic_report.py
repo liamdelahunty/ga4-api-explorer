@@ -2,7 +2,11 @@ import json
 import os
 import ga4_client
 from google.analytics.admin_v1alpha.types import ListPropertiesRequest
-from reports.ai_traffic_acquisition_report import run_report as run_single_ai_report
+from reports.ai_traffic_acquisition_report import (
+    run_report as run_single_ai_report,
+    AI_REGEX,
+    AI_MEDIUM,
+)
 
 def get_properties():
     # Attempt to load from properties cache
@@ -42,7 +46,7 @@ def run_report(property_id, data_client, start_date, end_date):
     Identification & Collation Process:
     1. Discovers accessible GA4 properties (via cache/properties_cache.json or GA4 Admin API).
     2. Runs reports.ai_traffic_acquisition_report for each property to isolate traffic
-       matching known AI tools (via sessionSource regex: chatgpt|openai|perplexity|gemini\\.google|anthropic|claude|copilot|bard\\.google).
+       matching the 'ai-assistant' medium or known AI tools (via sessionSource regex: chatgpt|openai|perplexity|gemini\\.google|anthropic|claude|copilot|bard\\.google).
     3. Aggregates Active Users per AI source for each property and dynamically collates all
        discovered AI agents as comparative columns in a property matrix grid.
 
@@ -75,16 +79,23 @@ def run_report(property_id, data_client, start_date, end_date):
 
         for row in single_report["rows"]:
             agent_source = row[0]
+            medium = row[1] if len(row) > 1 else ""
             active_users = 0
             try:
                 active_users = int(float(row[3])) # index 3 is activeUsers
             except (ValueError, TypeError):
                 pass
 
-            if agent_source not in property_data[p_id]["agents"]:
-                property_data[p_id]["agents"][agent_source] = 0
-            property_data[p_id]["agents"][agent_source] += active_users
-            ai_agents.add(agent_source)
+            # Determine agent name: use source if descriptive, otherwise fall back to medium
+            if (not agent_source or agent_source in ("(direct)", "(not set)")) and medium == AI_MEDIUM:
+                agent_name = AI_MEDIUM
+            else:
+                agent_name = agent_source or AI_MEDIUM
+
+            if agent_name not in property_data[p_id]["agents"]:
+                property_data[p_id]["agents"][agent_name] = 0
+            property_data[p_id]["agents"][agent_name] += active_users
+            ai_agents.add(agent_name)
 
     if not property_data:
         # Return empty structure
@@ -93,7 +104,11 @@ def run_report(property_id, data_client, start_date, end_date):
             "special_type": "all_properties_ai_traffic_report",
             "headers": ["Property", "Total"],
             "rows": [],
-            "explanation": "No AI traffic detected for any property in the selected date range."
+            "explanation": (
+                "No AI traffic detected for any property in the selected date range. "
+                "AI data is gathered by filtering for sessions with the 'ai-assistant' medium "
+                f"or matching session sources against the regular expression: {AI_REGEX}."
+            )
         }
 
     # Sort AI agents columns alphabetically
@@ -128,7 +143,9 @@ def run_report(property_id, data_client, start_date, end_date):
         "rows": rows,
         "explanation": (
             "This report collates AI traffic (Active Users) across all GA4 properties. "
-            "It displays a grid comparing properties with the AI discovery tools driving traffic to them."
+            "It displays a grid comparing properties with the AI discovery tools driving traffic to them. "
+            "AI data is gathered by filtering for sessions with the 'ai-assistant' medium "
+            f"or matching session sources against the regular expression: {AI_REGEX}."
         )
     }
 
