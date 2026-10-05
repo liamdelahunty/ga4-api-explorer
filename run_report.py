@@ -617,7 +617,7 @@ def main():
         selected_property_info = get_property_info_by_id(args.property_id)
         if not selected_property_info:
             return
-    elif args.report == 'all_properties_ai_traffic_report':
+    elif args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report'):
         selected_property_info = {"display_name": "All Properties", "property_id": "all"}
 
     if args.run_all_reports:
@@ -672,8 +672,8 @@ def main():
                     else:
                         print("Report generation failed.")
 
-            # If command-line args were used for both property and report, exit after one run
-            if args.property_id and args.report: return
+            # If command-line args were used for both property and report (or all-properties cross-property reports), exit after one run
+            if (args.property_id or args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report')) and args.report: return
 
             print("\n(R)un another report for this property")
             print("(P)run same report for another property")

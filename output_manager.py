@@ -437,6 +437,39 @@ def save_to_html(report_data, selected_property_info, start_date, end_date):
         except Exception as e:
             print(f"Error generating specialized all properties HTML report: {e}. Falling back to standard format.")
 
+    # Specialized All Properties AI Trend Report
+    if report_data.get("special_type") == "all_properties_ai_trend_report":
+        property_output_dir = os.path.join("output", "account")
+        os.makedirs(property_output_dir, exist_ok=True)
+        
+        filename = f"all-properties-ai-trend-report-{start_date}-to-{end_date}.html"
+        filepath = os.path.join(property_output_dir, filename)
+        
+        try:
+            from jinja2 import Environment, FileSystemLoader
+            env = Environment(loader=FileSystemLoader('templates'))
+            template = env.get_template('all-properties-ai-trend-report-template.html')
+            
+            explanation_html = _markdown_to_html(report_data.get("explanation", ""))
+            
+            html_content = template.render(
+                report_title=report_data.get("title", "All Properties AI Traffic Trends"),
+                date_range=report_data.get("date_range", f"{start_date} to {end_date}"),
+                start_date=start_date,
+                end_date=end_date,
+                summary=report_data.get("summary", {}),
+                properties_list=report_data.get("properties_list", []),
+                json_data=json.dumps(report_data.get("json_data", {})),
+                explanation_html=explanation_html,
+                now=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            )
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(html_content)
+            print(f"Successfully saved specialized all properties AI trend report to {filepath}")
+            return
+        except Exception as e:
+            print(f"Error generating specialized all properties AI trend HTML report: {e}. Falling back to standard format.")
+
     # Specialized Trend Report with Charting
     if report_data.get("special_type") == "channel_trend":
         sanitized_property_name = _sanitize_name(selected_property_info['display_name'])

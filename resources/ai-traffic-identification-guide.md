@@ -8,10 +8,11 @@ This guide details how artificial intelligence (AI) agents, chatbots, and genera
 
 Tracking referral traffic from generative artificial intelligence tools (such as ChatGPT, Perplexity, and Google Gemini) is a core part of Generative Engine Optimisation (GEO).
 
-In this repository, AI traffic analysis is delivered via two complementary modules:
+In this repository, AI traffic analysis is delivered via three complementary modules:
 
-1. **[`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py)**: The single-property extraction engine that queries the GA4 Data API using a regular expression filter on `sessionSource`.
+1. **[`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py)**: The single-property extraction engine that queries the GA4 Data API using a regular expression filter on `sessionSource` and `ai-assistant` medium.
 2. **[`reports/all_properties_ai_traffic_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_traffic_report.py)**: The cross-property collation engine that executes the single-property report across all accessible GA4 properties and aggregates the data into a side-by-side comparison matrix.
+3. **[`reports/all_properties_ai_trend_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_trend_report.py)**: The longitudinal 13-month trend engine that tracks AI agent traffic over time across all properties, featuring an interactive chart that allows switching between aggregate cross-property view and individual property views.
 
 ---
 
