@@ -617,7 +617,7 @@ def main():
         selected_property_info = get_property_info_by_id(args.property_id)
         if not selected_property_info:
             return
-    elif args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report'):
+    elif args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report', 'all_properties_traffic_summary_report'):
         selected_property_info = {"display_name": "All Properties", "property_id": "all"}
 
     if args.run_all_reports:

@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Guide to GA4 API Explorer reports, core properties, CLI pipelines, and monthly visit reporting for marketing sites.">
+  <title>GA4 Reports &amp; Core Properties Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+      line-height: 1.5;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 2rem 0 1rem 0;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.4rem;
+    }
+
+    p {
+      color: #334155;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Navigation */
+    nav {
+      margin-bottom: 2rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #0369a1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* Horizontal list items */
+    .horizontal-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      background-color: #f8fafc;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .item-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Code boxes */
+    .code-container {
+      position: relative;
+      margin: 0.5rem 0 0.75rem 0;
+    }
+
+    pre, code, .code-box {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+    }
+
+    code {
+      background-color: #f1f5f9;
+      padding: 0.15rem 0.35rem;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    .code-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 0.75rem 4rem 0.75rem 0.75rem;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      transform: translateY(-50%);
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .copy-btn.copied {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1rem 0 2rem 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #fcfcfd;
+    }
+
+    /* Search input */
+    .search-bar {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .search-bar:focus {
+      outline: none;
+      border-color: #0284c7;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <header>
+      <h1>GA4 Reports &amp; Core Properties Guide</h1>
+    </header>
+
+    <nav>
+      <a href="#monthly-visits">Monthly Visits on Top Marketing Sites</a>
+      <a href="#core-properties">Core Properties Directory</a>
+      <a href="#execution-pipelines">Execution Pipelines &amp; Batch Runners</a>
+      <a href="#reports-catalogue">Complete 39-Report Catalogue</a>
+    </nav>
+
+    <!-- SECTION 1: C-SUITE MONTHLY VISITS -->
+    <section id="monthly-visits">
+      <h2>Monthly Visits on Top Marketing Sites</h2>
+
+      <div class="horizontal-item" style="border-left: 4px solid #0284c7;">
+        <h3 style="margin-bottom: 0.5rem;">Core Report: monthly_acquisition_trend_report</h3>
+        <p>Queries yearMonth and returns an executive table with Month, Total Users, New Users, Sessions (Visits), Conversions, and Engagement Rate.</p>
+      </div>
+
+      <p>Commands to run <code>monthly_acquisition_trend_report</code> across the marketing sites:</p>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">www.croneri.co.uk</span>
+          <span class="item-meta">Property ID: 309716917 | Marketing Site</span>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 309716917 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">croner.co.uk (Croner GA4)</span>
+          <span class="item-meta">Property ID: 256798047 | Marketing Site</span>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 256798047 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">Accountancy Daily</span>
+          <span class="item-meta">Property ID: 354746488 | Marketing Site</span>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 354746488 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">employeradvice.org GA4</span>
+          <span class="item-meta">Property ID: 250644053 | Marketing Site</span>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 250644053 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">HR-inform UK - GA4</span>
+          <span class="item-meta">Property ID: 397646972 | Marketing Site</span>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 397646972 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">Monthly Traffic Source Breakdown (Direct, Organic, CPC)</span>
+          <span class="item-meta">Report: monthly_traffic_source_report</span>
+        </div>
+        <p>Splits monthly visits across organic search, direct, and paid CPC traffic, with views by source/medium and medium.</p>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 309716917 -r monthly_traffic_source_report -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">Channel Performance Trends</span>
+          <span class="item-meta">Report: channel_trend_report</span>
+        </div>
+        <p>Tracks monthly sessions, active users, engagement rate, and lead form fills by GA4 default channel group.</p>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 309716917 -r channel_trend_report -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">All Properties Traffic Summary Report</span>
+          <span class="item-meta">Report: all_properties_traffic_summary_report</span>
+        </div>
+        <p>Single consolidated report returning New Users, Total Users, Sessions, and Engagement Rate for every property in one report for the specified month or date range.</p>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -r all_properties_traffic_summary_report -sd 2026-10-01 -ed 2026-10-31 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">Batch Run: 13-Month Trend Reports Across Properties</span>
+          <span class="item-meta">Pipeline: run_trend_reports.py</span>
+        </div>
+        <p>Runs longitudinal trend reports across properties for the last 13 complete calendar months in one execution:</p>
+        <div class="code-container">
+          <div class="code-box">python run_trend_reports.py --reports monthly_acquisition_trend_report,monthly_traffic_source_report -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE PROPERTIES DIRECTORY -->
+    <section id="core-properties">
+      <h2>Core Properties Directory</h2>
+      <p>Properties configured in <code>config/properties.json</code>:</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property Name</th>
+              <th>Property ID</th>
+              <th>Classification</th>
+              <th>Description</th>
+              <th>Recommended Core Reports</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>www.croneri.co.uk</td>
+              <td>309716917</td>
+              <td>Marketing Site</td>
+              <td>Commercial marketing website for Croner-i products and services.</td>
+              <td>monthly_acquisition_trend_report, traffic_acquisition_report, channel_overview_report, top_pages_report</td>
+            </tr>
+            <tr>
+              <td>Croner GA4 (croner.co.uk)</td>
+              <td>256798047</td>
+              <td>Marketing Site</td>
+              <td>Main Croner brand marketing website for HR, health &amp; safety, and employment law.</td>
+              <td>monthly_acquisition_trend_report, traffic_acquisition_report, channel_overview_report</td>
+            </tr>
+            <tr>
+              <td>Accountancy Daily</td>
+              <td>354746488</td>
+              <td>Marketing Site</td>
+              <td>Industry news, technical tax articles, and publication site for accountants.</td>
+              <td>monthly_acquisition_trend_report, top_pages_report, ai_traffic_acquisition_report, device_type_report</td>
+            </tr>
+            <tr>
+              <td>employeradvice.org GA4</td>
+              <td>250644053</td>
+              <td>Marketing Site</td>
+              <td>Inbound employer advice portal and lead generation acquisition site.</td>
+              <td>lead_quality_by_channel_report, traffic_acquisition_report, utm_campaign_report, landing_pages_report</td>
+            </tr>
+            <tr>
+              <td>HR-inform UK - GA4</td>
+              <td>397646972</td>
+              <td>Marketing Site</td>
+              <td>Commercial HR advice, compliance resources, and subscription marketing portal.</td>
+              <td>monthly_acquisition_trend_report, traffic_acquisition_report, events_report, file_downloads_report</td>
+            </tr>
+            <tr>
+              <td>pages.croneri.co.uk (Marketo)</td>
+              <td>454945608</td>
+              <td>Marketo Instance</td>
+              <td>Marketo landing page and form submission platform for marketing campaigns.</td>
+              <td>utm_full_content_report, utm_campaign_report, hostname-daily-comparison, landing_pages_report</td>
+            </tr>
+            <tr>
+              <td>app.croneri.co.uk</td>
+              <td>308634050</td>
+              <td>SaaS Platform</td>
+              <td>Authenticated client product platform for tax and accounting research.</td>
+              <td>events_report, top_pages_report, user_technology_report, cohort_retention_report</td>
+            </tr>
+            <tr>
+              <td>Library Croneri</td>
+              <td>386965290</td>
+              <td>SaaS Platform</td>
+              <td>Subscriber research library, legislation database, and digital commentary.</td>
+              <td>top_pages_report, screen_size_engagement_report, file_downloads_report, events_report</td>
+            </tr>
+            <tr>
+              <td>learning.croneri.co.uk</td>
+              <td>453860440</td>
+              <td>Training / LMS</td>
+              <td>Continuing Professional Development (CPD) and training portal.</td>
+              <td>events_report, traffic_acquisition_report, device_type_report</td>
+            </tr>
+            <tr>
+              <td>myviptaxteam.com</td>
+              <td>349622346</td>
+              <td>Consultancy Portal</td>
+              <td>Direct tax consultancy and advisory portal for partner accounting practices.</td>
+              <td>session_source_medium_report, top_pages_report</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EXECUTION PIPELINES & BATCH RUNNERS -->
+    <section id="execution-pipelines">
+      <h2>Execution Pipelines &amp; Batch Runners</h2>
+      <p>CLI commands and execution workflows formatted horizontally:</p>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">1. Core CLI Runner</span>
+          <span class="item-meta">run_report.py</span>
+        </div>
+        <p>Main script for single reports, interactive menus, or scripted non-interactive execution with property, date, and format arguments.</p>
+        <div class="code-container">
+          <div class="code-box">python run_report.py</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py -p 309716917 -r traffic_acquisition_report -sd 2026-09-01 -ed 2026-09-30 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_report.py --run-all-reports -p 309716917 -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">2. Last Calendar Month Pipeline</span>
+          <span class="item-meta">run_last_month_reports.py</span>
+        </div>
+        <p>Calculates the previous calendar month and runs the core suite (traffic acquisition, AI traffic, top pages, device types, channel overview) across all properties in properties.json.</p>
+        <div class="code-container">
+          <div class="code-box">python run_last_month_reports.py -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_last_month_reports.py -p 309716917 --reports traffic_acquisition_report,ai_traffic_acquisition_report,top_pages_report -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">3. 13-Month Trend Pipeline</span>
+          <span class="item-meta">run_trend_reports.py</span>
+        </div>
+        <p>Calculates a rolling 13-month window from the last complete month and executes longitudinal trend reports across properties.</p>
+        <div class="code-container">
+          <div class="code-box">python run_trend_reports.py -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_trend_reports.py -p 354746488 --reports monthly_acquisition_trend_report,device_type_historical_report -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">4. Quarterly Audit Pipeline</span>
+          <span class="item-meta">run_quarterly_reports.py</span>
+        </div>
+        <p>Calculates previous calendar quarter dates and runs audit reports (events, acquisition, top pages, device types, file downloads, outbound clicks) across core properties.</p>
+        <div class="code-container">
+          <div class="code-box">python run_quarterly_reports.py -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+        <div class="code-container">
+          <div class="code-box">python run_quarterly_reports.py --all-properties -o csv_html</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">5. Historical Monthly Archive Pipeline</span>
+          <span class="item-meta">run_monthly_reports.py</span>
+        </div>
+        <p>Iterates backward month-by-month to the earliest available data for a given property, saving individual monthly output files.</p>
+        <div class="code-container">
+          <div class="code-box">python run_monthly_reports.py 309716917 device_type_report</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="horizontal-item">
+        <div class="item-header">
+          <span class="item-title">6. Traffic Canary Anomaly Monitor</span>
+          <span class="item-meta">reports/monitoring/weekly_canary_html.py</span>
+        </div>
+        <p>Audits rolling 7-day traffic against previous week, month, and year periods across all properties in properties.json.</p>
+        <div class="code-container">
+          <div class="code-box">python reports/monitoring/weekly_canary_html.py --config config/properties.json</div>
+          <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: COMPLETE 39-REPORT CATALOGUE -->
+    <section id="reports-catalogue">
+      <h2>Complete 39-Report Catalogue</h2>
+      <p>All reports available in <code>reports/</code> and <code>reports/monitoring/</code> listed horizontally:</p>
+
+      <input type="text" id="reportSearch" class="search-bar" placeholder="Search report name, module name, dimension, or metric..." onkeyup="filterReports()">
+
+      <div id="reportsList">
+
+        <!-- 1. monthly_acquisition_trend_report -->
+        <div class="horizontal-item report-row" data-text="monthly acquisition trend report monthly_acquisition_trend_report yearmonth totalusers newusers sessions conversions engagementrate monthly visits marketing sites c-suite">
+          <div class="item-header">
+            <span class="item-title">Monthly Acquisition Trend Report</span>
+            <span class="item-meta">monthly_acquisition_trend_report</span>
+          </div>
+          <p>Breaks down traffic month-by-month using yearMonth. Outputs Month, Total Users, New Users, Sessions (Visits), Conversions, and Engagement Rate.</p>
+          <p><strong>Dimensions:</strong> yearMonth | <strong>Metrics:</strong> totalUsers, newUsers, sessions, conversions, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r monthly_acquisition_trend_report -sd 2026-01-01 -ed 2026-10-31 -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 2. monthly_traffic_source_report -->
+        <div class="horizontal-item report-row" data-text="monthly traffic source report monthly_traffic_source_report yearmonth sessionsourcemedium sessionmedium activeusers newusers direct organic cpc">
+          <div class="item-header">
+            <span class="item-title">Monthly Traffic Source Report</span>
+            <span class="item-meta">monthly_traffic_source_report</span>
+          </div>
+          <p>Tracks Direct, Organic, and CPC traffic month-by-month with views by source/medium and high-level medium.</p>
+          <p><strong>Dimensions:</strong> yearMonth, sessionSourceMedium, sessionMedium | <strong>Metrics:</strong> activeUsers, newUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r monthly_traffic_source_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 3. channel_trend_report -->
+        <div class="horizontal-item report-row" data-text="channel performance trends channel_trend_report sessiondefaultchannelgroup yearmonth sessions engagedsessions engagementrate activeusers eventcount leads">
+          <div class="item-header">
+            <span class="item-title">Channel Performance Trends</span>
+            <span class="item-meta">channel_trend_report</span>
+          </div>
+          <p>Monthly acquisition trends per default channel group with built-in line charts tracking sessions and lead events.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup, yearMonth | <strong>Metrics:</strong> sessions, engagedSessions, engagementRate, activeUsers, eventCount</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r channel_trend_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 4. top_channels_trend_report -->
+        <div class="horizontal-item report-row" data-text="top 5 channels comparison top_channels_trend_report sessiondefaultchannelgroup yearmonth sessions engagedsessions activeusers eventcount">
+          <div class="item-header">
+            <span class="item-title">Top 5 Channels Comparison</span>
+            <span class="item-meta">top_channels_trend_report</span>
+          </div>
+          <p>Interactive multi-line chart ranking channels and trending the top 5 performers over monthly timeframes.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup, yearMonth | <strong>Metrics:</strong> sessions, engagedSessions, activeUsers, eventCount</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r top_channels_trend_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 5. device_type_historical_report -->
+        <div class="horizontal-item report-row" data-text="device type historical report device_type_historical_report devicecategory yearmonth activeusers sessions desktop mobile tablet">
+          <div class="item-header">
+            <span class="item-title">Device Type Historical Report</span>
+            <span class="item-meta">device_type_historical_report</span>
+          </div>
+          <p>Multi-month historical trend showing the shift between desktop, mobile, and tablet categories over time.</p>
+          <p><strong>Dimensions:</strong> deviceCategory, yearMonth | <strong>Metrics:</strong> activeUsers, sessions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r device_type_historical_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 6. all_properties_ai_trend_report -->
+        <div class="horizontal-item report-row" data-text="all properties ai traffic trends all_properties_ai_trend_report yearmonth sessionsource sessionmedium activeusers sessions chatgpt perplexity gemini">
+          <div class="item-header">
+            <span class="item-title">All Properties AI Traffic Trends</span>
+            <span class="item-meta">all_properties_ai_trend_report</span>
+          </div>
+          <p>Longitudinal 13-month trend report tracking AI search and chatbot referrals across all properties in aggregate and individually.</p>
+          <p><strong>Dimensions:</strong> yearMonth, sessionSource, sessionMedium | <strong>Metrics:</strong> activeUsers, sessions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -r all_properties_ai_trend_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 7. traffic_acquisition_report -->
+        <div class="horizontal-item report-row" data-text="traffic acquisition report traffic_acquisition_report sessiondefaultchannelgroup sessionsourcemedium totalusers newusers engagedsessions engagementrate conversions">
+          <div class="item-header">
+            <span class="item-title">Traffic Acquisition Report</span>
+            <span class="item-meta">traffic_acquisition_report</span>
+          </div>
+          <p>Detailed acquisition report breaking down default channel group and source/medium with users, sessions, engagement, and conversions.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup, sessionSourceMedium | <strong>Metrics:</strong> totalUsers, newUsers, engagedSessions, engagementRate, conversions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r traffic_acquisition_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 8. channel_overview_report -->
+        <div class="horizontal-item report-row" data-text="channel overview report channel_overview_report sessiondefaultchannelgroup sessions engagedsessions engagementrate activeusers newusers eventcount leads">
+          <div class="item-header">
+            <span class="item-title">Channel Overview Report</span>
+            <span class="item-meta">channel_overview_report</span>
+          </div>
+          <p>High-level breakdown of performance metrics and generate_lead event counts by GA4 default channel group.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup | <strong>Metrics:</strong> sessions, engagedSessions, engagementRate, activeUsers, newUsers, eventCount</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r channel_overview_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 9. session_source_medium_report -->
+        <div class="horizontal-item report-row" data-text="session source medium report session_source_medium_report sessionsourcemedium totalusers newusers">
+          <div class="item-header">
+            <span class="item-title">Session Source / Medium Report</span>
+            <span class="item-meta">session_source_medium_report</span>
+          </div>
+          <p>Details total users and new users split by referrer source and medium (e.g. google / organic, direct / none).</p>
+          <p><strong>Dimensions:</strong> sessionSourceMedium | <strong>Metrics:</strong> totalUsers, newUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r session_source_medium_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 10. channel_traffic_by_hour_report -->
+        <div class="horizontal-item report-row" data-text="channel traffic by hour of day channel_traffic_by_hour_report hour sessiondefaultchannelgroup sessions activeusers engagementrate dayparting">
+          <div class="item-header">
+            <span class="item-title">Channel Traffic by Hour of Day</span>
+            <span class="item-meta">channel_traffic_by_hour_report</span>
+          </div>
+          <p>Hourly distribution (00–23) of acquisition channels with engagement rate to identify peak times of day.</p>
+          <p><strong>Dimensions:</strong> hour, sessionDefaultChannelGroup | <strong>Metrics:</strong> sessions, activeUsers, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r channel_traffic_by_hour_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 11. direct_organic_pages_report -->
+        <div class="horizontal-item report-row" data-text="direct and organic acquisition growth direct_organic_pages_report landingpage sessiondefaultchannelgroup activeusers newusers sessions engagedsessions ppc">
+          <div class="item-header">
+            <span class="item-title">Direct &amp; Organic Acquisition Growth</span>
+            <span class="item-meta">direct_organic_pages_report</span>
+          </div>
+          <p>Compares Organic Search and Direct landing pages before and after PPC changes to highlight page performance shifts.</p>
+          <p><strong>Dimensions:</strong> landingPage, sessionDefaultChannelGroup | <strong>Metrics:</strong> activeUsers, newUsers, sessions, engagedSessions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r direct_organic_pages_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 12. lead_quality_by_channel_report -->
+        <div class="horizontal-item report-row" data-text="lead quality by channel report lead_quality_by_channel_report sessiondefaultchannelgroup sessions activeusers engagementrate eventcount leads conversion rate">
+          <div class="item-header">
+            <span class="item-title">Lead Quality by Channel Report</span>
+            <span class="item-meta">lead_quality_by_channel_report</span>
+          </div>
+          <p>Combines total sessions with generate_lead event counts to calculate channel-specific lead conversion rates.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup | <strong>Metrics:</strong> sessions, activeUsers, engagementRate, eventCount</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 250644053 -r lead_quality_by_channel_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 13. utm_campaign_report -->
+        <div class="horizontal-item report-row" data-text="utm campaign performance report utm_campaign_report sessioncampaignname sessionsourcemedium sessions engagedsessions engagementrate conversions">
+          <div class="item-header">
+            <span class="item-title">UTM Campaign Performance Report</span>
+            <span class="item-meta">utm_campaign_report</span>
+          </div>
+          <p>Evaluates marketing campaigns by sessionCampaignName and source/medium for sessions, engagement, and conversions.</p>
+          <p><strong>Dimensions:</strong> sessionCampaignName, sessionSourceMedium | <strong>Metrics:</strong> sessions, engagedSessions, engagementRate, conversions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r utm_campaign_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 14. utm_full_content_report -->
+        <div class="horizontal-item report-row" data-text="utm full content and landing page report utm_full_content_report sessioncampaignname sessionmanualadcontent landingpageplusquerystring sessions engagedsessions engagementrate bouncerate conversions">
+          <div class="item-header">
+            <span class="item-title">UTM Full Content &amp; Landing Page Report</span>
+            <span class="item-meta">utm_full_content_report</span>
+          </div>
+          <p>Sanitises landing page URLs by removing common query parameters (gclid, fbclid, msclkid, Marketo IDs) and aggregates campaign paths.</p>
+          <p><strong>Dimensions:</strong> sessionCampaignName, sessionManualAdContent, landingPagePlusQueryString | <strong>Metrics:</strong> sessions, engagedSessions, engagementRate, bounceRate, conversions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 454945608 -r utm_full_content_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 15. top_campaign_daily_trend_report -->
+        <div class="horizontal-item report-row" data-text="top campaign daily trend and baseline analysis top_campaign_daily_trend_report sessioncampaignname date sessionsourcemedium sessiondefaultchannelgroup sessions conversions engagementrate activeusers">
+          <div class="item-header">
+            <span class="item-title">Top Campaign Daily Trend &amp; Baseline Analysis</span>
+            <span class="item-meta">top_campaign_daily_trend_report</span>
+          </div>
+          <p>Day-by-day trend analysis of top-performing campaigns compared against baseline traffic volumes.</p>
+          <p><strong>Dimensions:</strong> date, sessionCampaignName, sessionSourceMedium, sessionDefaultChannelGroup | <strong>Metrics:</strong> sessions, conversions, engagementRate, activeUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r top_campaign_daily_trend_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 16. top_numeric_campaigns_daily_report -->
+        <div class="horizontal-item report-row" data-text="top 15 numeric campaign daily performance top_numeric_campaigns_daily_report sessioncampaignname date sessiondefaultchannelgroup sessions conversions engagementrate activeusers">
+          <div class="item-header">
+            <span class="item-title">Top 15 Numeric Campaign Daily Performance</span>
+            <span class="item-meta">top_numeric_campaigns_daily_report</span>
+          </div>
+          <p>Isolates and daily-trends campaigns with numeric ID strings (common in paid search and social campaign IDs).</p>
+          <p><strong>Dimensions:</strong> date, sessionCampaignName, sessionDefaultChannelGroup | <strong>Metrics:</strong> sessions, conversions, engagementRate, activeUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r top_numeric_campaigns_daily_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 17. top_pages_report -->
+        <div class="horizontal-item report-row" data-text="top 25 pages by views top_pages_report pagepath screenpageviews">
+          <div class="item-header">
+            <span class="item-title">Top 25 Pages by Views</span>
+            <span class="item-meta">top_pages_report</span>
+          </div>
+          <p>Lists the 25 most viewed URLs across the property ranked by screenPageViews.</p>
+          <p><strong>Dimensions:</strong> pagePath | <strong>Metrics:</strong> screenPageViews</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r top_pages_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 18. landing_pages_report -->
+        <div class="horizontal-item report-row" data-text="top 25 landing pages landing_pages_report landingpage sessions activeusers newusers engagementrate">
+          <div class="item-header">
+            <span class="item-title">Top 25 Landing Pages</span>
+            <span class="item-meta">landing_pages_report</span>
+          </div>
+          <p>Lists the top 25 entrance pages driving sessions, showing user counts and engagement rate.</p>
+          <p><strong>Dimensions:</strong> landingPage | <strong>Metrics:</strong> sessions, activeUsers, newUsers, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r landing_pages_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 19. high_engagement_pages_report -->
+        <div class="horizontal-item report-row" data-text="high engagement pages high_engagement_pages_report pagepath screenpageviews engagementrate">
+          <div class="item-header">
+            <span class="item-title">High Engagement Pages</span>
+            <span class="item-meta">high_engagement_pages_report</span>
+          </div>
+          <p>Filters for pages with above-average engagement rates among high-traffic URLs to identify sticky content.</p>
+          <p><strong>Dimensions:</strong> pagePath | <strong>Metrics:</strong> screenPageViews, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r high_engagement_pages_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 20. low_engagement_pages_report -->
+        <div class="horizontal-item report-row" data-text="low engagement pages low_engagement_pages_report pagepath screenpageviews engagementrate">
+          <div class="item-header">
+            <span class="item-title">Low Engagement Pages</span>
+            <span class="item-meta">low_engagement_pages_report</span>
+          </div>
+          <p>Flags high-traffic pages with below-average engagement rates to identify candidates for UX or content improvement.</p>
+          <p><strong>Dimensions:</strong> pagePath | <strong>Metrics:</strong> screenPageViews, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r low_engagement_pages_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 21. events_report -->
+        <div class="horizontal-item report-row" data-text="events breakdown report events_report eventname eventcount totalusers">
+          <div class="item-header">
+            <span class="item-title">Events Breakdown Report</span>
+            <span class="item-meta">events_report</span>
+          </div>
+          <p>Inventories all custom and automatic GA4 events, total event counts, and unique users firing each event.</p>
+          <p><strong>Dimensions:</strong> eventName | <strong>Metrics:</strong> eventCount, totalUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 308634050 -r events_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 22. file_downloads_report -->
+        <div class="horizontal-item report-row" data-text="file downloads report file_downloads_report filename fileextension linkurl eventcount totalusers pdf docx">
+          <div class="item-header">
+            <span class="item-title">File Downloads Report</span>
+            <span class="item-meta">file_downloads_report</span>
+          </div>
+          <p>Tracks downloaded files across formats (PDF, DOCX, XLSX, ZIP) and records event counts and unique users.</p>
+          <p><strong>Dimensions:</strong> fileName, fileExtension, linkUrl | <strong>Metrics:</strong> eventCount, totalUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 386965290 -r file_downloads_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 23. outbound_clicks_report -->
+        <div class="horizontal-item report-row" data-text="outbound click tracking report outbound_clicks_report linkurl linkdomain eventcount totalusers exit links">
+          <div class="item-header">
+            <span class="item-title">Outbound Click Tracking Report</span>
+            <span class="item-meta">outbound_clicks_report</span>
+          </div>
+          <p>Monitors external link clicks leading users away from the domain, tracking linkUrl and linkDomain.</p>
+          <p><strong>Dimensions:</strong> linkUrl, linkDomain | <strong>Metrics:</strong> eventCount, totalUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r outbound_clicks_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 24. user_technology_report -->
+        <div class="horizontal-item report-row" data-text="user technology report user_technology_report devicecategory operatingsystem browser totalusers engagedsessions engagementrate bouncerate">
+          <div class="item-header">
+            <span class="item-title">User Technology Report</span>
+            <span class="item-meta">user_technology_report</span>
+          </div>
+          <p>Cross-tabulates audience technology profiles: device category, operating system, and browser alongside bounce rate.</p>
+          <p><strong>Dimensions:</strong> deviceCategory, operatingSystem, browser | <strong>Metrics:</strong> totalUsers, engagedSessions, engagementRate, bounceRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 308634050 -r user_technology_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 25. device_type_report -->
+        <div class="horizontal-item report-row" data-text="device type traffic share device_type_report devicecategory activeusers totalusers newusers engagedsessions sessions engagementrate bouncerate">
+          <div class="item-header">
+            <span class="item-title">Device Type Traffic Share</span>
+            <span class="item-meta">device_type_report</span>
+          </div>
+          <p>Performance snapshot (users, sessions, engagement rate, bounce rate) across desktop, mobile, and tablet categories.</p>
+          <p><strong>Dimensions:</strong> deviceCategory | <strong>Metrics:</strong> activeUsers, totalUsers, newUsers, engagedSessions, sessions, engagementRate, bounceRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r device_type_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 26. screen_size_engagement_report -->
+        <div class="horizontal-item report-row" data-text="top 25 screen resolutions by engagement screen_size_engagement_report screenresolution activeusers sessions engagementrate bouncerate averagesessionduration">
+          <div class="item-header">
+            <span class="item-title">Screen Size Engagement Report</span>
+            <span class="item-meta">screen_size_engagement_report</span>
+          </div>
+          <p>Analyzes engagement and bounce rate across common screen resolutions to detect responsive layout issues.</p>
+          <p><strong>Dimensions:</strong> screenResolution | <strong>Metrics:</strong> activeUsers, sessions, engagementRate, bounceRate, averageSessionDuration</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r screen_size_engagement_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 27. top_cities_report -->
+        <div class="horizontal-item report-row" data-text="top 5 cities by active users top_cities_report city activeusers">
+          <div class="item-header">
+            <span class="item-title">Top 5 Cities by Active Users</span>
+            <span class="item-meta">top_cities_report</span>
+          </div>
+          <p>Ranks the top 5 cities based on active user volume.</p>
+          <p><strong>Dimensions:</strong> city | <strong>Metrics:</strong> activeUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r top_cities_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 28. country_daily_traffic_report -->
+        <div class="horizontal-item report-row" data-text="top 8 countries traffic by day country_daily_traffic_report date country sessions activeusers engagementrate">
+          <div class="item-header">
+            <span class="item-title">Top 8 Countries Traffic by Day</span>
+            <span class="item-meta">country_daily_traffic_report</span>
+          </div>
+          <p>Day-by-day traffic trends for the top 8 countries plus an All Others category.</p>
+          <p><strong>Dimensions:</strong> date, country | <strong>Metrics:</strong> sessions, activeUsers, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r country_daily_traffic_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 29. country_traffic_by_hour_report -->
+        <div class="horizontal-item report-row" data-text="top 8 countries traffic by hour country_traffic_by_hour_report hour country sessions activeusers engagementrate dayparting">
+          <div class="item-header">
+            <span class="item-title">Top 8 Countries Traffic by Hour</span>
+            <span class="item-meta">country_traffic_by_hour_report</span>
+          </div>
+          <p>Traffic distribution by hour of the day across the top 8 countries.</p>
+          <p><strong>Dimensions:</strong> hour, country | <strong>Metrics:</strong> sessions, activeUsers, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r country_traffic_by_hour_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 30. cohort_retention_report -->
+        <div class="horizontal-item report-row" data-text="cohort retention report cohort_retention_report firstsessiondate date activeusers weekly">
+          <div class="item-header">
+            <span class="item-title">Cohort Retention Report (Weekly)</span>
+            <span class="item-meta">cohort_retention_report</span>
+          </div>
+          <p>Measures user retention by tracking the percentage of visitors returning in weeks following their first session.</p>
+          <p><strong>Dimensions:</strong> firstSessionDate, date | <strong>Metrics:</strong> activeUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 308634050 -r cohort_retention_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 31. new_vs_returning_engagement_report -->
+        <div class="horizontal-item report-row" data-text="new vs returning engagement report new_vs_returning_engagement_report newvsreturning activeusers sessions engagedsessions engagementrate averagesessionduration sessionsperuser">
+          <div class="item-header">
+            <span class="item-title">New vs. Returning Engagement Report</span>
+            <span class="item-meta">new_vs_returning_engagement_report</span>
+          </div>
+          <p>Compares active users, session duration, and sessions per user between new and returning visitors.</p>
+          <p><strong>Dimensions:</strong> newVsReturning | <strong>Metrics:</strong> activeUsers, sessions, engagedSessions, engagementRate, averageSessionDuration, sessionsPerUser</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r new_vs_returning_engagement_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 32. new_vs_returning_by_channel_report -->
+        <div class="horizontal-item report-row" data-text="new vs returning by channel new_vs_returning_by_channel_report sessiondefaultchannelgroup newvsreturning activeusers sessions engagementrate averagesessionduration">
+          <div class="item-header">
+            <span class="item-title">New vs. Returning by Channel</span>
+            <span class="item-meta">new_vs_returning_by_channel_report</span>
+          </div>
+          <p>Breaks down new vs. returning visitors across acquisition channels to evaluate audience building.</p>
+          <p><strong>Dimensions:</strong> sessionDefaultChannelGroup, newVsReturning | <strong>Metrics:</strong> activeUsers, sessions, engagementRate, averageSessionDuration</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r new_vs_returning_by_channel_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 33. hostname-traffic-trend -->
+        <div class="horizontal-item report-row" data-text="hostname traffic trend hostname-traffic-trend hostname yearmonth sessions activeusers engagedsessions engagementrate">
+          <div class="item-header">
+            <span class="item-title">Hostname Traffic Trend</span>
+            <span class="item-meta">hostname-traffic-trend</span>
+          </div>
+          <p>Tracks how traffic is distributed across different domains or subdomains over monthly periods.</p>
+          <p><strong>Dimensions:</strong> hostName, yearMonth | <strong>Metrics:</strong> sessions, activeUsers, engagedSessions, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 454945608 -r hostname-traffic-trend -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 34. hostname-top-comparison -->
+        <div class="horizontal-item report-row" data-text="hostname top comparison hostname-top-comparison hostname yearmonth sessions activeusers engagedsessions engagementrate">
+          <div class="item-header">
+            <span class="item-title">Hostname Top Comparison</span>
+            <span class="item-meta">hostname-top-comparison</span>
+          </div>
+          <p>Interactive chart comparing multiple hostnames and subdomains with individual toggle controls.</p>
+          <p><strong>Dimensions:</strong> hostName, yearMonth | <strong>Metrics:</strong> sessions, activeUsers, engagedSessions, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 397646972 -r hostname-top-comparison -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 35. hostname-daily-comparison -->
+        <div class="horizontal-item report-row" data-text="hostname daily comparison hostname-daily-comparison hostname date sessions activeusers engagedsessions">
+          <div class="item-header">
+            <span class="item-title">Hostname Daily Comparison</span>
+            <span class="item-meta">hostname-daily-comparison</span>
+          </div>
+          <p>Day-by-day traffic per hostname to pinpoint the exact date unexpected or unverified hostnames appeared.</p>
+          <p><strong>Dimensions:</strong> hostName, date | <strong>Metrics:</strong> sessions, activeUsers, engagedSessions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 454945608 -r hostname-daily-comparison -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 36. ai_traffic_acquisition_report -->
+        <div class="horizontal-item report-row" data-text="ai traffic acquisition report ai_traffic_acquisition_report sessionsource sessionmedium totalusers activeusers sessions engagedsessions engagementrate conversions chatgpt perplexity gemini claude">
+          <div class="item-header">
+            <span class="item-title">AI Traffic Acquisition Report</span>
+            <span class="item-meta">ai_traffic_acquisition_report</span>
+          </div>
+          <p>Isolates traffic from known AI discovery engines and chatbots (ChatGPT, Gemini, Perplexity, Claude, Copilot).</p>
+          <p><strong>Dimensions:</strong> sessionSource, sessionMedium | <strong>Metrics:</strong> totalUsers, activeUsers, sessions, engagedSessions, engagementRate, conversions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -p 309716917 -r ai_traffic_acquisition_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 37. all_properties_traffic_summary_report -->
+        <div class="horizontal-item report-row" data-text="all properties traffic summary report all_properties_traffic_summary_report matrix cross-property summary newusers totalusers sessions engagementrate all accounts regular traffic">
+          <div class="item-header">
+            <span class="item-title">All Properties Traffic Summary Report</span>
+            <span class="item-meta">all_properties_traffic_summary_report</span>
+          </div>
+          <p>Consolidates regular traffic across all properties into a single report, returning New Users, Total Users, Sessions, and Engagement Rate with a total portfolio summary row.</p>
+          <p><strong>Type:</strong> Cross-Property Aggregation | <strong>Metrics:</strong> newUsers, totalUsers, sessions, engagementRate</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -r all_properties_traffic_summary_report -sd 2026-10-01 -ed 2026-10-31 -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 38. all_properties_ai_traffic_report -->
+        <div class="horizontal-item report-row" data-text="all properties ai traffic collation all_properties_ai_traffic_report matrix cross-property activeusers chatgpt openai perplexity">
+          <div class="item-header">
+            <span class="item-title">All Properties AI Traffic Collation</span>
+            <span class="item-meta">all_properties_ai_traffic_report</span>
+          </div>
+          <p>Collates active users from known AI tools across all properties in a side-by-side comparative matrix.</p>
+          <p><strong>Type:</strong> Cross-Property Aggregation | <strong>Metrics:</strong> activeUsers</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -r all_properties_ai_traffic_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 39. weekly_canary_html.py -->
+        <div class="horizontal-item report-row" data-text="weekly traffic canary monitor weekly_canary_html.py monitoring anomaly detection newusers last 7 days">
+          <div class="item-header">
+            <span class="item-title">Weekly Traffic Canary Monitor</span>
+            <span class="item-meta">reports/monitoring/weekly_canary_html.py</span>
+          </div>
+          <p>Standalone canary monitoring script comparing 7-day traffic against previous week, month, and year periods.</p>
+          <p><strong>Subfolder:</strong> reports/monitoring | <strong>Metrics:</strong> newUsers</p>
+          <div class="code-container">
+            <div class="code-box">python reports/monitoring/weekly_canary_html.py --config config/properties.json</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      <p>GA4 API Explorer Guide &bull; File: <code>resources/ga4-reports-and-execution-guide.html</code></p>
+    </footer>
+
+  </div>
+
+  <script>
+    function copyBox(btn) {
+      const codeBox = btn.previousElementSibling;
+      if (!codeBox) return;
+      const text = codeBox.innerText || codeBox.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = 'Copy';
+        }, 2000);
+      });
+    }
+
+    function filterReports() {
+      const query = document.getElementById('reportSearch').value.toLowerCase().trim();
+      const rows = document.querySelectorAll('.report-row');
+
+      rows.forEach(row => {
+        const text = row.getAttribute('data-text') || '';
+        if (query === '' || text.includes(query)) {
+          row.style.display = 'block';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
