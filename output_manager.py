@@ -163,12 +163,14 @@ def save_to_csv(report_data, selected_property_info, start_date, end_date):
     report_title = report_data.get("title", "report")
     
     # Sanitize names according to user preferences
-    sanitized_property_name = _sanitize_name(selected_property_info['display_name'])
-    sanitized_report_title = _sanitize_name(report_title)
-
-    # Create property-specific directory
-    property_output_dir = os.path.join("output", sanitized_property_name)
+    if selected_property_info.get('property_id') == 'all' or selected_property_info.get('display_name', '').lower() in ('all properties', 'all-properties', 'account'):
+        property_output_dir = os.path.join("output", "account")
+    else:
+        sanitized_property_name = _sanitize_name(selected_property_info['display_name'])
+        property_output_dir = os.path.join("output", sanitized_property_name)
     os.makedirs(property_output_dir, exist_ok=True) # Create if not exists
+
+    sanitized_report_title = _sanitize_name(report_title)
 
     filename = f"{sanitized_report_title}-{start_date}-to-{end_date}.csv"
     filepath = os.path.join(property_output_dir, filename)
@@ -784,12 +786,14 @@ def save_to_html(report_data, selected_property_info, start_date, end_date):
     report_title = report_data.get("title", "Report")
 
     # Sanitize names according to user preferences
-    sanitized_property_name = _sanitize_name(selected_property_info['display_name'])
-    sanitized_report_title = _sanitize_name(report_title)
-
-    # Create property-specific directory
-    property_output_dir = os.path.join("output", sanitized_property_name)
+    if selected_property_info.get('property_id') == 'all' or selected_property_info.get('display_name', '').lower() in ('all properties', 'all-properties', 'account'):
+        property_output_dir = os.path.join("output", "account")
+    else:
+        sanitized_property_name = _sanitize_name(selected_property_info['display_name'])
+        property_output_dir = os.path.join("output", sanitized_property_name)
     os.makedirs(property_output_dir, exist_ok=True) # Create if not exists
+
+    sanitized_report_title = _sanitize_name(report_title)
 
     filename = f"{sanitized_report_title}-{start_date}-to-{end_date}.html"
     filepath = os.path.join(property_output_dir, filename)
