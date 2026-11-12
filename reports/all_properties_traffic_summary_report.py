@@ -73,7 +73,6 @@ def run_report(property_id, data_client, start_date=None, end_date=None):
         "title": "All Properties Traffic Summary",
         "headers": [
             "Property Name",
-            "Property ID",
             "New Users",
             "Total Users",
             "Sessions",
@@ -122,7 +121,6 @@ def run_report(property_id, data_client, start_date=None, end_date=None):
 
                 report_data["rows"].append([
                     p_name,
-                    p_id,
                     new_users,
                     total_users,
                     sessions,
@@ -136,7 +134,6 @@ def run_report(property_id, data_client, start_date=None, end_date=None):
             else:
                 report_data["rows"].append([
                     p_name,
-                    p_id,
                     0,
                     0,
                     0,
@@ -146,7 +143,6 @@ def run_report(property_id, data_client, start_date=None, end_date=None):
             print(f"Warning: Could not fetch data for {p_name} ({p_id}): {e}")
             report_data["rows"].append([
                 p_name,
-                p_id,
                 0,
                 0,
                 0,
@@ -158,7 +154,6 @@ def run_report(property_id, data_client, start_date=None, end_date=None):
         overall_eng_rate = f"{(total_engaged_sessions / total_sessions) * 100:.2f}%"
         report_data["rows"].append([
             "Total (All Properties)",
-            "All",
             total_new_users,
             total_users_sum,
             total_sessions,
