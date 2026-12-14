@@ -8,11 +8,12 @@ This guide details how artificial intelligence (AI) agents, chatbots, and genera
 
 Tracking referral traffic from generative artificial intelligence tools (such as ChatGPT, Perplexity, and Google Gemini) is a core part of Generative Engine Optimisation (GEO).
 
-In this repository, AI traffic analysis is delivered via three complementary modules:
+In this repository, AI traffic analysis is delivered via four complementary modules:
 
 1. **[`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py)**: The single-property extraction engine that queries the GA4 Data API using a regular expression filter on `sessionSource` and `ai-assistant` medium.
 2. **[`reports/all_properties_ai_traffic_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_traffic_report.py)**: The cross-property collation engine that executes the single-property report across all accessible GA4 properties and aggregates the data into a side-by-side comparison matrix.
 3. **[`reports/all_properties_ai_trend_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_trend_report.py)**: The longitudinal 13-month trend engine that tracks AI agent traffic over time across all properties, featuring an interactive chart that allows switching between aggregate cross-property view and individual property views.
+4. **[`reports/all_properties_ai_weekly_trend_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/all_properties_ai_weekly_trend_report.py)**: The weekly cross-property trend engine using GA4's `isoYearIsoWeek` dimension (Monday–Sunday). Defaults to 12 complete ISO weeks (supporting 26 or 52 weeks via `-w`/`--weeks`, or custom `-sd`/`-ed` dates) and provides Week-on-Week (WoW) comparisons alongside interactive charts and tables.
 
 ---
 
@@ -71,6 +72,24 @@ When collating across all properties, the collation isolates:
 * **Metric**: `activeUsers` (extracted from column index 3 of each property's results).
 * **Dimensions**: `sessionSource` (column index 0) and `sessionMedium` (column index 1, used as a fallback if the source is generic or unset).
 
+### All Properties Weekly Trend Report (`all_properties_ai_weekly_trend_report.py`)
+
+When analysing weekly trends across all properties, the report queries:
+* **Dimensions**: `isoYearIsoWeek` (normalised from `YYYYWW` to `YYYY-Www`), `sessionSource`, and `sessionMedium`.
+* **Metrics**: `activeUsers` and `sessions`.
+* **Default Window**: Last 12 complete ISO weeks (Monday–Sunday), ending on the Sunday of the most recently completed ISO week. Configurable to 26 or 52 complete ISO weeks via `-w`/`--weeks`, or any custom period via `-sd`/`-ed`.
+* **Week-on-Week (WoW) Comparisons**: Compares the latest complete ISO week against the immediately preceding ISO week across KPI summary cards, a live filterable WoW summary strip, chart tooltips, the per-agent breakdown matrix (`WoW Δ` and `WoW %`), and the per-property summary table.
+* **Presentation & Output**: Rendered with [`templates/all-properties-ai-weekly-trend-report-template.html`](file:///home/liamvictor/projects/ga4-api-explorer/templates/all-properties-ai-weekly-trend-report-template.html) and saved to `output/account/all-properties-ai-weekly-trend-report-<start_date>-to-<end_date>.html`. CSV exports provide flat rows with `Property`, `AI Agent`, `ISO Week`, `Week Start`, `Week End`, `Active Users`, and `Sessions`.
+
+```bash
+# Default 12 complete ISO weeks
+python3 run_report.py -r all_properties_ai_weekly_trend_report -o html
+
+# 26 or 52 complete ISO weeks
+python3 run_report.py -r all_properties_ai_weekly_trend_report -w 26 -o html
+python3 run_report.py -r all_properties_ai_weekly_trend_report --weeks 52 -o csv_html
+```
+
 ---
 
 ## 4. Cross-Property Collation Logic
@@ -108,4 +127,4 @@ The collation process executed by [`reports/all_properties_ai_traffic_report.py`
   - Mistral / Le Chat (`mistral\.ai`)
   - DuckDuckGo AI (`duckduckgo`)
 * **Extending the Pattern**:
-  To add a new AI source, update the `ai_regex` pattern in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L10). Both the single-property report and the all-properties collation report will automatically detect and integrate the new source.
+  To add a new AI source, update `AI_REGEX` in [`reports/ai_traffic_acquisition_report.py`](file:///home/liamvictor/projects/ga4-api-explorer/reports/ai_traffic_acquisition_report.py#L12). All four AI reports (single-property, all-properties collation, monthly trends, and weekly trends) automatically inherit and apply the updated pattern.

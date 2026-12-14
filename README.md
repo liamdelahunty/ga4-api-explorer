@@ -118,7 +118,8 @@ You can bypass the interactive menus by providing arguments directly on the comm
 *   `-r`, `--report <REPORT_NAME>`: Specify the report module name (e.g., `top_cities_report`, `top_pages_report`, or `all` to run all reports).
 *   `-sd`, `--start-date <YYYY-MM-DD>`: Specify the start date for the report.
 *   `-ed`, `--end-date <YYYY-MM-DD>`: Specify the end date for the report.
-*   `-o`, `--output-format <FORMAT>`: Specify the output format. Choices: `console`, `csv`, `html`, `csv_html`.
+*   `-w`, `--weeks <12|26|52>`: Number of complete ISO weeks (Monday–Sunday) for weekly trend reports (default: `12`).
+*   `-o`, `--output-format <FORMAT>`: Specify the output format. Choices: `console`, `txt`, `csv`, `html`, `csv_html`.
 *   `--refresh-properties`: Force a refresh of the available GA4 properties list (bypasses cache).
 *   `--run-all-properties-report`: Generates a single, aggregated Session Source / Medium report (totalUsers, newUsers) for all available properties.
 *   `--run-all-reports`: Run all available reports for a single specified property. Requires `--property-id`.
@@ -132,6 +133,11 @@ You can bypass the interactive menus by providing arguments directly on the comm
 *   **Generate an all-properties collated AI traffic report:**
     ```bash
     py run_report.py -r all_properties_ai_traffic_report -sd 2026-05-01 -ed 2026-05-31 -o html
+    ```
+*   **Generate an all-properties weekly AI traffic trend report (default 12 ISO weeks, or use `-w 26` / `-w 52`):**
+    ```bash
+    py run_report.py -r all_properties_ai_weekly_trend_report -o html
+    py run_report.py -r all_properties_ai_weekly_trend_report -w 26 -o csv_html
     ```
 *   **Run all reports for a specific property:**
     ```bash
@@ -159,6 +165,7 @@ Here is a list of the reports currently available and what they provide:
 *   **AI Traffic Acquisition Report:** Isolates and details traffic from known AI discovery tools and chatbots (e.g., ChatGPT, Gemini, Perplexity), helping you measure your visibility in generative search. For identification rules and regex specifications, see the **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
 *   **All Properties AI Traffic Collation:** Collates traffic (Active Users) from known AI discovery tools and chatbots across all available GA4 properties, displaying them in a side-by-side matrix grid for direct comparison. Details on collation and source matching are documented in the **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
 *   **All Properties AI Traffic Trends:** A longitudinal 13-month trend report (`all_properties_ai_trend_report`) that tracks AI agents across all properties. Features an interactive Chart.js line graph displaying individual AI agents across all properties in aggregate, with the ability to separate out individual properties to view their specific trends over time. See **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
+*   **All Properties AI Traffic Weekly Trends:** A weekly trend report (`all_properties_ai_weekly_trend_report`) using GA4's `isoYearIsoWeek` dimension (Monday–Sunday) across all properties. Defaults to 12 complete ISO weeks (configurable to 26 or 52 via `-w`/`--weeks`, or custom `-sd`/`-ed` dates) and includes interactive Chart.js trend lines, property/agent filtering, and Week-on-Week (WoW) comparisons. Outputs HTML to `output/account/`. See **[ai-traffic-identification-guide.md](resources/ai-traffic-identification-guide.md)**.
 *   **Channel Performance Trends:** An interactive HTML report that uses the `yearMonth` dimension to track traffic and leads for each channel over time, featuring a built-in line chart.
 *   **Channel Traffic by Hour Report:** Provides a breakdown of traffic distribution by hour of the day (00-23) for different acquisition channels, including sessions, active users, and engagement rate.
 *   **Channel Overview Report:** Shows sessions, engaged sessions, engagement rate, active users, and leads, broken down by GA4 default channel groupings.

@@ -244,7 +244,7 @@
       <a href="#monthly-visits">Monthly Visits on Top Marketing Sites</a>
       <a href="#core-properties">Core Properties Directory</a>
       <a href="#execution-pipelines">Execution Pipelines &amp; Batch Runners</a>
-      <a href="#reports-catalogue">Complete 39-Report Catalogue</a>
+      <a href="#reports-catalogue">Complete 40-Report Catalogue</a>
     </nav>
 
     <!-- SECTION 1: C-SUITE MONTHLY VISITS -->
@@ -552,9 +552,9 @@
       </div>
     </section>
 
-    <!-- SECTION 4: COMPLETE 39-REPORT CATALOGUE -->
+    <!-- SECTION 4: COMPLETE 40-REPORT CATALOGUE -->
     <section id="reports-catalogue">
-      <h2>Complete 39-Report Catalogue</h2>
+      <h2>Complete 40-Report Catalogue</h2>
       <p>All reports available in <code>reports/</code> and <code>reports/monitoring/</code> listed horizontally:</p>
 
       <input type="text" id="reportSearch" class="search-bar" placeholder="Search report name, module name, dimension, or metric..." onkeyup="filterReports()">
@@ -641,6 +641,20 @@
           <p><strong>Dimensions:</strong> yearMonth, sessionSource, sessionMedium | <strong>Metrics:</strong> activeUsers, sessions</p>
           <div class="code-container">
             <div class="code-box">python run_report.py -r all_properties_ai_trend_report -o csv_html</div>
+            <button class="copy-btn" onclick="copyBox(this)">Copy</button>
+          </div>
+        </div>
+
+        <!-- 6b. all_properties_ai_weekly_trend_report -->
+        <div class="horizontal-item report-row" data-text="all properties ai traffic weekly trends all_properties_ai_weekly_trend_report isoyearisoweek weekly wow week on week sessionsource sessionmedium activeusers sessions chatgpt perplexity gemini 12 26 52 weeks">
+          <div class="item-header">
+            <span class="item-title">All Properties AI Traffic Weekly Trends</span>
+            <span class="item-meta">all_properties_ai_weekly_trend_report</span>
+          </div>
+          <p>Weekly ISO trend report (Monday–Sunday) tracking AI referrals across all properties with Week-on-Week (WoW) comparisons. Defaults to 12 complete ISO weeks; pass <code>-w 26</code> or <code>-w 52</code> for longer windows.</p>
+          <p><strong>Dimensions:</strong> isoYearIsoWeek, sessionSource, sessionMedium | <strong>Metrics:</strong> activeUsers, sessions</p>
+          <div class="code-container">
+            <div class="code-box">python run_report.py -r all_properties_ai_weekly_trend_report -w 12 -o csv_html</div>
             <button class="copy-btn" onclick="copyBox(this)">Copy</button>
           </div>
         </div>
