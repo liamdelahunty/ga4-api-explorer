@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GA4 Quarterly Event Inventory and Remarketing Audit for Croner and HR-inform Properties (Q3 2026: app, library, www, hr-inform)">
+  <title>GA4 Quarterly Event Audit &amp; Remarketing Strategy Reference | Q3 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-dark: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0f172a;
+      --accent-blue: #0284c7;
+      --accent-blue-hover: #0369a1;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --code-bg: #f8fafc;
+      --code-border: #e2e8f0;
+      --code-text: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    header {
+      margin-bottom: 2.25rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 1.5rem;
+    }
+
+    .meta-bar {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 2rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meta-grid strong {
+      color: var(--text-main);
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card.alert-warning {
+      border-left: 4px solid var(--warning);
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+
+    .card.alert-danger {
+      border-left: 4px solid var(--danger);
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .card.alert-success {
+      border-left: 4px solid var(--success);
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+    }
+
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+      color: var(--text-main);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0 1.25rem 0;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    tr:hover td {
+      background-color: #f1f5f9;
+    }
+
+    .status-text {
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .status-green { color: var(--success); }
+    .status-blue { color: var(--accent-blue); }
+    .status-amber { color: var(--warning); }
+    .status-red { color: var(--danger); }
+
+    pre {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.25rem 0;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      color: #0f172a;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    ul, ol {
+      padding-left: 1.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    li strong {
+      color: var(--text-main);
+    }
+
+    .property-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .property-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.25rem;
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+    }
+
+    a:hover {
+      color: var(--accent-blue-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="meta-bar">GA4 API Explorer &bull; Technical Reference &bull; Q3 2026 Audit</div>
+      <h1>GA4 Quarterly Events Audit &amp; Remarketing Analysis</h1>
+      <p>Prepared for Liam Victor Delahunty in support of the Paywall Commercial Redaction &amp; Retargeting Strategy</p>
+      <div class="meta-grid">
+        <div><strong>Quarter Analysed:</strong> Q3 2026 (1 July 2026 to 30 September 2026)</div>
+        <div><strong>Target Properties:</strong> app, library, www (croneri.co.uk) &amp; hr-inform.co.uk</div>
+        <div><strong>Reference Brief:</strong> <a href="file:///home/liamvictor/projects/paywall/paywall-strategy-executive-brief-commercial-redaction.html">Paywall Executive Brief</a></div>
+      </div>
+    </header>
+
+    <!-- Executive Summary & Strategic Context -->
+    <section>
+      <h2>1. Strategic Context &amp; Key Findings</h2>
+      <p>
+        The executive brief proposes replacing full subscriber manuals on <code>library.croneri.co.uk</code> and <code>app.croneri.co.uk</code> with a Table of Contents and a commercially focused Executive Summary to shield intellectual property from Gemini and AI scraping while driving product demo bookings.
+      </p>
+      <div class="card alert-danger">
+        <div class="card-title">Critical Remarketing Blind Spot Identified on Content Subdomains</div>
+        <p>
+          While <code>library</code> and <code>app</code> generate <strong>95.9% of Croner's organic traffic (3.23 million page views across Q3)</strong>, GA4 Data API event extraction reveals that both subdomains currently track almost <strong>zero interaction, conversion, or remarketing events</strong>:
+        </p>
+        <ul>
+          <li><strong><code>app.croneri.co.uk</code>:</strong> 1.15M page views and 405k users, but only 9 distinct event names exist. There are no form starts, no demo requests, no CTA clicks, and no paywall-hit triggers.</li>
+          <li><strong><code>library.croneri.co.uk</code>:</strong> 2.09M page views and 383k users, but beyond standard views, interaction events are restricted to minimal scrolls (993) and rogue ad network scraper tags. No commercial enquiry tracking exists.</li>
+          <li><strong><code>www.croneri.co.uk</code>:</strong> Tracks rich form events (42,120 form starts, 2,655 <code>utm-form-submit</code> leads), but represents only 2.4% of total traffic.</li>
+          <li><strong><code>www.hr-inform.co.uk</code>:</strong> Operates an exemplary full-funnel taxonomy (11,518 <code>request_demo_page</code>, 15,453 <code>form_submit</code>, and 4,074 <code>HRI_Landbot_Start</code> events), which provides the exact blueprint required for Croner content subdomains.</li>
+        </ul>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-val">3,232,326</div>
+          <div class="stat-label">Total Q3 Page Views on <code>library</code> &amp; <code>app</code></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">791,096</div>
+          <div class="stat-label">Quarterly Active Users on Content Subdomains</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">0</div>
+          <div class="stat-label">Remarketing Lead / Demo Events on <code>app</code> &amp; <code>library</code></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">11,518</div>
+          <div class="stat-label">Q3 Demo Requests on <code>hr-inform</code> Benchmark</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Property Event Breakdown -->
+    <section>
+      <h2>2. Q3 2026 Event Inventories by Property</h2>
+      <p>Data retrieved directly via the GA4 Data API for the completed quarter (1 July 2026 to 30 September 2026):</p>
+
+      <div class="property-grid">
+        <!-- app.croneri.co.uk -->
+        <div class="card">
+          <div class="card-title">app.croneri.co.uk (ID: 308634050)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Event Name</th>
+                <th class="num">Event Count</th>
+                <th class="num">Total Users</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>page_view</code></td><td class="num">1,146,023</td><td class="num">405,280</td></tr>
+              <tr><td><code>session_start</code></td><td class="num">565,350</td><td class="num">405,162</td></tr>
+              <tr><td><code>first_visit</code></td><td class="num">384,506</td><td class="num">385,469</td></tr>
+              <tr><td><code>Play</code></td><td class="num">23</td><td class="num">21</td></tr>
+              <tr><td><code>25% Watched</code></td><td class="num">10</td><td class="num">10</td></tr>
+              <tr><td><code>50% Watched</code></td><td class="num">8</td><td class="num">8</td></tr>
+              <tr><td><code>75% Watched</code></td><td class="num">7</td><td class="num">7</td></tr>
+              <tr><td><code>100% Watched</code></td><td class="num">5</td><td class="num">5</td></tr>
+              <tr><td><code>Clicked Link - cipd.hr-inform.co</code></td><td class="num">3</td><td class="num">3</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Assessment:</strong> High acquisition volume, zero audience segmentation tags.</p>
+        </div>
+
+        <!-- library.croneri.co.uk -->
+        <div class="card">
+          <div class="card-title">Library Croneri (ID: 386965290)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Event Name</th>
+                <th class="num">Event Count</th>
+                <th class="num">Total Users</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>page_view</code></td><td class="num">2,086,303</td><td class="num">382,736</td></tr>
+              <tr><td><code>session_start</code></td><td class="num">697,260</td><td class="num">385,935</td></tr>
+              <tr><td><code>first_visit</code></td><td class="num">343,396</td><td class="num">340,644</td></tr>
+              <tr><td><code>Scroll</code></td><td class="num">993</td><td class="num">176</td></tr>
+              <tr><td><code>view</code></td><td class="num">780</td><td class="num">640</td></tr>
+              <tr><td><code>Impression</code></td><td class="num">731</td><td class="num">305</td></tr>
+              <tr><td><code>click</code></td><td class="num">445</td><td class="num">398</td></tr>
+              <tr><td><code>Play</code> / Video Milestones</td><td class="num">1,354</td><td class="num">499</td></tr>
+              <tr><td><em>Third-party / Scraper anomalies</em></td><td class="num">~1,500</td><td class="num">-</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Assessment:</strong> Contains 71.8% of Croner traffic; completely unmonetised for retargeting.</p>
+        </div>
+
+        <!-- www.croneri.co.uk -->
+        <div class="card">
+          <div class="card-title">www.croneri.co.uk (ID: 309716917)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Event Name</th>
+                <th class="num">Event Count</th>
+                <th class="num">Total Users</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>page_view</code></td><td class="num">411,671</td><td class="num">202,945</td></tr>
+              <tr><td><code>session_start</code></td><td class="num">259,354</td><td class="num">203,076</td></tr>
+              <tr><td><code>first_visit</code></td><td class="num">187,130</td><td class="num">184,477</td></tr>
+              <tr><td><code>user_engagement</code></td><td class="num">167,011</td><td class="num">107,173</td></tr>
+              <tr><td><code>scroll</code></td><td class="num">43,439</td><td class="num">32,737</td></tr>
+              <tr><td><code>form_start</code></td><td class="num">42,120</td><td class="num">31,231</td></tr>
+              <tr><td><code>view_search_results</code></td><td class="num">24,420</td><td class="num">19,535</td></tr>
+              <tr><td><code>utm-form-submit</code> <span class="status-text status-green">(Lead)</span></td><td class="num">2,655</td><td class="num">2,243</td></tr>
+              <tr><td><code>click</code></td><td class="num">1,247</td><td class="num">1,038</td></tr>
+              <tr><td><code>utm-form-error</code></td><td class="num">369</td><td class="num">25</td></tr>
+              <tr><td><code>file_download</code></td><td class="num">330</td><td class="num">137</td></tr>
+              <tr><td><code>form_submit</code></td><td class="num">27</td><td class="num">15</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Assessment:</strong> Established form tracking, but traffic limited to 142 indexed URLs.</p>
+        </div>
+
+        <!-- HR-inform UK -->
+        <div class="card">
+          <div class="card-title">HR-inform UK - GA4 (ID: 397646972)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Event Name</th>
+                <th class="num">Event Count</th>
+                <th class="num">Total Users</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>page_view</code></td><td class="num">233,323</td><td class="num">141,655</td></tr>
+              <tr><td><code>session_start</code></td><td class="num">178,378</td><td class="num">141,636</td></tr>
+              <tr><td><code>user_engagement</code></td><td class="num">140,358</td><td class="num">85,102</td></tr>
+              <tr><td><code>first_visit</code></td><td class="num">131,423</td><td class="num">131,083</td></tr>
+              <tr><td><code>scroll</code></td><td class="num">39,239</td><td class="num">29,716</td></tr>
+              <tr><td><code>form_start</code></td><td class="num">24,524</td><td class="num">11,719</td></tr>
+              <tr><td><code>view_search_results</code></td><td class="num">24,181</td><td class="num">19,108</td></tr>
+              <tr><td><code>form_submit</code> <span class="status-text status-green">(Conversion)</span></td><td class="num">15,453</td><td class="num">5,476</td></tr>
+              <tr><td><code>request_demo_page</code> <span class="status-text status-blue">(Demo Intent)</span></td><td class="num">11,518</td><td class="num">9,259</td></tr>
+              <tr><td><code>file_download</code></td><td class="num">9,447</td><td class="num">7,876</td></tr>
+              <tr><td><code>engaged_users__3_or_more_</code></td><td class="num">6,804</td><td class="num">6,055</td></tr>
+              <tr><td><code>click</code></td><td class="num">5,234</td><td class="num">2,276</td></tr>
+              <tr><td><code>HRI_Landbot_Start</code></td><td class="num">4,074</td><td class="num">3,510</td></tr>
+              <tr><td><code>utm-form-submit</code></td><td class="num">1,163</td><td class="num">989</td></tr>
+              <tr><td><code>utm-form-error</code></td><td class="num">566</td><td class="num">76</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Assessment:</strong> Benchmark setup with dedicated demo intent and interactive bot events.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Codebase Audit -->
+    <section>
+      <h2>3. Codebase Audit: GA4 API Explorer</h2>
+      <p>An audit of the scripts and reports inside <code>/home/liamvictor/projects/ga4-api-explorer</code> revealed the following structural details:</p>
+      
+      <div class="card">
+        <div class="card-title">Strengths &amp; Gaps Identified</div>
+        <ul>
+          <li><strong>Modular Extensibility:</strong> <code>run_report.py</code> dynamically discovers any <code>.py</code> file placed in <code>reports/</code> that defines a <code>run_report(property_id, data_client, start_date, end_date)</code> function.</li>
+          <li><strong>Omission of Modular Events Report:</strong> Previously, event auditing was confined to <code>list_events.py</code> in the root directory, which had hardcoded 30-day date ranges and looped unconditionally across all accounts.</li>
+          <li><strong>Discrepancy in <code>lead_quality_by_channel_report.py</code>:</strong> The lead quality report filters strictly on <code>eventName == "generate_lead"</code>. In reality, zero properties emit this event; Croner properties use <code>utm-form-submit</code>, <code>form_submit</code>, and <code>request_demo_page</code>. As a result, the report was reporting 0 leads across all channels.</li>
+        </ul>
+      </div>
+
+      <div class="card alert-success">
+        <div class="card-title">New Enhancements Implemented</div>
+        <ol>
+          <li><strong>Created <code>reports/events_report.py</code>:</strong> A native reporting module returning <code>eventName</code>, <code>eventCount</code>, and <code>totalUsers</code>, allowing on-demand event extraction via <code>run_report.py</code>.</li>
+          <li><strong>Enhanced <code>list_events.py</code>:</strong> Added CLI flags (<code>-p</code>, <code>-sd</code>, <code>-ed</code>, <code>-q last</code>, <code>-o</code>) and multi-user metrics for quick command-line event dumps.</li>
+          <li><strong>Added <code>run_quarterly_reports.py</code>:</strong> A streamlined batch runner targeting the 4 strategic properties for the last completed quarter (Q3 2026: 2026-07-01 to 2026-09-30).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- How to Run Section -->
+    <section>
+      <h2>4. How to Run for the Last Quarter</h2>
+      <p>Commands to run reports for the last quarter (Q3: <strong>2026-07-01 to 2026-09-30</strong>). Execute from <code>/home/liamvictor/projects/ga4-api-explorer</code>:</p>
+
+      <div class="card">
+        <div class="card-title">Option A: Automated Batch Run (Recommended)</div>
+        <p>Run key reports (Events, Acquisition, Top Pages, Device Types, Downloads) across all 4 properties with a single command:</p>
+        <pre><code># Generate HTML reports for app, library, www, and hr-inform
+python3 run_quarterly_reports.py -o html
+
+# Or output directly to the terminal console
+python3 run_quarterly_reports.py -o console
+
+# Run only the Events Report across all 4 properties
+python3 run_quarterly_reports.py --reports events_report -o html</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Option B: Run Individual Property Reports via <code>run_report.py</code></div>
+        <p>Target a specific property and report using exact dates:</p>
+        <pre><code># 1. app.croneri.co.uk (ID: 308634050)
+python3 run_report.py -p 308634050 -r events_report -sd 2026-07-01 -ed 2026-09-30 -o html
+python3 run_report.py -p 308634050 -r traffic_acquisition_report -sd 2026-07-01 -ed 2026-09-30 -o html
+
+# 2. Library Croneri (ID: 386965290)
+python3 run_report.py -p 386965290 -r events_report -sd 2026-07-01 -ed 2026-09-30 -o html
+python3 run_report.py -p 386965290 -r traffic_acquisition_report -sd 2026-07-01 -ed 2026-09-30 -o html
+
+# 3. www.croneri.co.uk (ID: 309716917)
+python3 run_report.py -p 309716917 -r events_report -sd 2026-07-01 -ed 2026-09-30 -o html
+python3 run_report.py -p 309716917 -r lead_quality_by_channel_report -sd 2026-07-01 -ed 2026-09-30 -o html
+
+# 4. HR-inform UK - GA4 (ID: 397646972)
+python3 run_report.py -p 397646972 -r events_report -sd 2026-07-01 -ed 2026-09-30 -o html
+python3 run_report.py -p 397646972 -r file_downloads_report -sd 2026-07-01 -ed 2026-09-30 -o html
+
+# Run ALL available reports for a property in one pass:
+python3 run_report.py -p 308634050 --run-all-reports -sd 2026-07-01 -ed 2026-09-30 -o html</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Option C: Event Inspection with <code>list_events.py</code></div>
+        <p>Using the upgraded script with quarterly preset flag <code>-q last</code>:</p>
+        <pre><code># Check events for Library Croneri for last quarter
+python3 list_events.py -p 386965290 -q last -o console
+
+# Dump all properties' events to CSV and HTML
+python3 list_events.py -q last -o csv_html</code></pre>
+      </div>
+    </section>
+
+    <!-- Remarketing Recommendations -->
+    <section>
+      <h2>5. Remarketing Optimisation Plan ("Stage 0: Bank Audiences")</h2>
+      <div class="card alert-warning">
+        <div class="card-title">Required GTM &amp; GA4 Tagging Actions Before Paywall Launch</div>
+        <ol>
+          <li>
+            <strong>Deploy Retargeting Pixels on Content Subdomains Immediately:</strong>
+            Inject Google Ads Remarketing and LinkedIn Insight Tags via GTM across <code>library.croneri.co.uk</code> and <code>app.croneri.co.uk</code>. With 791,000 quarterly users visiting these domains, failing to pixel them forfeits a massive audience pool.
+          </li>
+          <li>
+            <strong>Instrument High-Intent GA4 Conversion Events on <code>app</code> and <code>library</code>:</strong>
+            Adopt the taxonomy proven on <code>hr-inform</code> and <code>www</code>:
+            <ul>
+              <li><code>demo_cta_click</code>: Fired whenever a visitor clicks the full product demo button on the commercial summary.</li>
+              <li><code>paywall_hit</code> / <code>redaction_view</code>: Fired when an unauthenticated user views a commercially redacted guide.</li>
+              <li><code>toc_expand</code>: Fired when users interact with the Table of Contents.</li>
+              <li><code>utm-form-submit</code>: Standardise form completion tracking to match <code>www</code>.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Build GA4 Remarketing Audiences:</strong>
+            Create audiences in GA4 and export to Google Ads:
+            <ul>
+              <li><em>High-Intent Unconverted:</em> Users viewing &ge; 3 pages on <code>library</code> or <code>app</code> within 7 days who have not triggered <code>utm-form-submit</code>.</li>
+              <li><em>Commercial Redaction Viewers:</em> Users who reached gated sections and viewed "What Subscribers Learn".</li>
+              <li><em>Topic-Specific Segments:</em> Tax/HMRC visitors vs. Employment Law/Tribunal visitors for bespoke creative ad messaging.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <div>Croner Group Limited &bull; Technical Architecture &amp; GA4 Intelligence</div>
+      <div>Files: <code>reports/events_report.py</code> &bull; <code>run_quarterly_reports.py</code> &bull; <code>list_events.py</code></div>
+    </footer>
+  </div>
+</body>
+</html>

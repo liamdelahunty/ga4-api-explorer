@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GA4 API Explorer Command Reference for Last Month Reports (pages.croneri.co.uk, cipd.hr-inform.co.uk, UTM & Hostname Trend Analysis)">
+  <title>GA4 Monthly Report Commands & Hostname Analysis Reference | GA4 API Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent-blue: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+      --code-border: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .badge-container {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-green {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-green);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .domain-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.6rem;
+      background: rgba(168, 85, 247, 0.2);
+      color: #c084fc;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .meta-list {
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .meta-list strong {
+      color: var(--text-main);
+    }
+
+    .command-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .command-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 0.5rem;
+      padding: 0.85rem 1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.875rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .code-box:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .full-width-card {
+      grid-column: 1 / -1;
+    }
+
+    .guide-box {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 4px solid var(--accent-purple);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      margin-top: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .guide-box h3 {
+      font-size: 1.1rem;
+      color: var(--accent-purple);
+      margin-bottom: 0.5rem;
+    }
+
+    .guide-box ul {
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+    }
+
+    .guide-box li {
+      margin-bottom: 0.5rem;
+    }
+
+    .guide-box strong {
+      color: var(--text-main);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer code {
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>GA4 Monthly Report Commands & Hostname Analysis Reference</h1>
+      <p>Dynamic CLI reference for running <strong>Last Calendar Month</strong> reports for <strong>pages.croneri.co.uk</strong>, <strong>cipd.hr-inform.co.uk</strong>, and Hostname Trend Analysis.</p>
+      <div class="badge-container">
+        <span class="badge badge-green">Dynamic Date Mode: Automatic "Last Calendar Month"</span>
+        <span class="badge">Property Specifics & Global Event Audits</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Card 1: pages.croneri.co.uk -->
+      <section class="card" id="pages-croneri">
+        <div class="card-header">
+          <h2 class="card-title">pages.croneri.co.uk</h2>
+          <span class="domain-tag">Property ID: 454945608</span>
+        </div>
+        <div class="meta-list">
+          <p><strong>Property Name:</strong> pages.croneri.co.uk (Marketo)</p>
+          <p><strong>Account:</strong> Croneri Products</p>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">1. Run Key Reports for Last Calendar Month (Automated Dates)</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 454945608 -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">2. UTM Campaign Performance Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 454945608 --reports utm_campaign_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">3. Sanitised UTM & Landing Page Path Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 454945608 --reports utm_full_content_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">4. Session Source / Medium Traffic Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 454945608 --reports session_source_medium_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">5. Run ALL Available Reports for pages.croneri.co.uk</div>
+          <div class="code-box">python3 run_report.py -p 454945608 -r all -o html</div>
+        </div>
+      </section>
+
+      <!-- Card 2: cipd.hr-inform.co.uk -->
+      <section class="card" id="cipd-hr-inform">
+        <div class="card-header">
+          <h2 class="card-title">cipd.hr-inform.co.uk</h2>
+          <span class="domain-tag">Property ID: 397646972</span>
+        </div>
+        <div class="meta-list">
+          <p><strong>Property Name:</strong> HR-inform UK - GA4</p>
+          <p><strong>Account:</strong> HR-Inform</p>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">1. Run Key Reports for Last Calendar Month (Automated Dates)</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 397646972 -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">2. UTM Campaign Performance Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 397646972 --reports utm_campaign_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">3. Sanitised UTM & Landing Page Path Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 397646972 --reports utm_full_content_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">4. Session Source / Medium Traffic Report</div>
+          <div class="code-box">python3 run_last_month_reports.py -p 397646972 --reports session_source_medium_report -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">5. Run ALL Available Reports for cipd.hr-inform.co.uk</div>
+          <div class="code-box">python3 run_report.py -p 397646972 -r all -o html</div>
+        </div>
+      </section>
+
+      <!-- Card 3: Hostname Trend & Comparison Guide -->
+      <section class="card full-width-card" id="hostname-guide">
+        <div class="card-header">
+          <h2 class="card-title">How Hostname Traffic Trend Reports Work & How to Interpret Them</h2>
+          <span class="domain-tag">Domain & Subdomain Analytics</span>
+        </div>
+
+        <div class="guide-box">
+          <h3>Best Execution Practices</h3>
+          <ul>
+            <li><strong>Use Multi-Month / All-Months Date Ranges:</strong> Because <code>hostname-traffic-trend</code> aggregates traffic by month (<code>yearMonth</code>), it is best executed over 6–12 months or using <code>--all-months</code> to observe trends:
+              <div class="code-box" style="margin-top: 0.5rem;">python3 run_report.py -p 454945608 -r hostname-traffic-trend --all-months -o html</div>
+            </li>
+            <li><strong>Interactive HTML Output (<code>-o html</code>):</strong> Generates interactive multi-line JavaScript charts allowing you to toggle individual subdomains on/off to isolate secondary hubs.</li>
+            <li><strong>Pinpoint Specific Spike Dates with Daily Comparison:</strong> If a monthly trend reveals an unexpected influx, run <code>hostname-daily-comparison</code> to isolate the exact day:
+              <div class="code-box" style="margin-top: 0.5rem;">python3 run_last_month_reports.py -p 397646972 --reports hostname-daily-comparison -o html</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="guide-box" style="border-left-color: var(--accent-blue);">
+          <h3 style="color: var(--accent-blue);">Interpretation & Diagnostic Framework</h3>
+          <ul>
+            <li><strong>1. Tracking Leakage & Unauthorised Sites:</strong> Identify if third-party hostnames (e.g. <code>translate.goog</code>, <code>cloudshell.dev</code>, netlify previews, or external domains) fire events under your GA4 Property ID. This flags copied G-IDs or un-filtered staging environments.</li>
+            <li><strong>2. Cross-Domain Contribution:</strong> Compare traffic shares across primary web domains and auxiliary portals (e.g. <code>pages.croneri.co.uk</code> vs <code>www.croneri.co.uk</code>) to ensure cross-domain tracking passes user sessions accurately.</li>
+            <li><strong>3. Migration & Launch Milestones:</strong> Track the exact month new subdomains start contributing volume or when legacy domains drop off.</li>
+            <li><strong>4. Quality & Engagement Audit:</strong> Evaluate <code>Engagement Rate</code> per hostname. High volume with near-zero engagement indicates bot traffic, broken redirect chains, or misconfigured tags.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Card 4: Global Automated & Custom Commands -->
+      <section class="card full-width-card" id="global-commands">
+        <div class="card-header">
+          <h2 class="card-title">Global Automated Execution Commands</h2>
+          <span class="domain-tag">All Properties</span>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">Run Essential Reports for Last Calendar Month across ALL Properties</div>
+          <div class="code-box">python3 run_last_month_reports.py -o html</div>
+        </div>
+
+        <div class="command-group">
+          <div class="command-label">Global Event Audit (Lists all tracked event names and counts across properties)</div>
+          <div class="code-box">python3 list_events.py</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>GA4 API Explorer Reference Guide • Saved in <code>resources/ga4-july-report-commands.html</code></p>
+    </footer>
+  </div>
+</body>
+</html>

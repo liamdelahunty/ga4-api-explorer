@@ -213,6 +213,53 @@ def _get_dates_from_args(start_date_str, end_date_str):
         print(f"Error parsing custom date range from command-line: {e}. Dates must be in YYYY-MM-DD format.")
         return None
 
+def get_selected_weekly_date_range(cli_start_date=None, cli_end_date=None, cli_weeks=None, non_interactive=False):
+    """Determines a complete ISO-week date range (12, 26, or 52 weeks, or custom) for weekly trend reports."""
+    from reports.all_properties_ai_weekly_trend_report import get_default_weekly_trend_dates, DEFAULT_WEEKS
+
+    if cli_start_date or cli_end_date:
+        dates_from_args = _get_dates_from_args(cli_start_date, cli_end_date)
+        if dates_from_args:
+            print(f"Using date range from command-line: {dates_from_args[3]}")
+            return dates_from_args
+        else:
+            print("Invalid custom date range provided via command-line. Falling back to interactive selection...")
+
+    if cli_weeks is not None or non_interactive:
+        weeks = cli_weeks or DEFAULT_WEEKS
+        start_str, end_str = get_default_weekly_trend_dates(weeks=weeks)
+        print(f"Using weekly trend range: Last {weeks} Complete ISO Weeks ({start_str} to {end_str})")
+        return start_str, end_str, f"Last {weeks} Complete ISO Weeks", f"{start_str} to {end_str}"
+
+    print("\nSelect a Weekly Trend Date Range:")
+    print("1. Last 12 Complete ISO Weeks (Default)")
+    print("2. Last 26 Complete ISO Weeks")
+    print("3. Last 52 Complete ISO Weeks")
+    print("4. Custom Date Range")
+
+    selection = input("Enter your choice (press Enter for default): ").strip()
+
+    if selection == "2":
+        weeks = 26
+    elif selection == "3":
+        weeks = 52
+    elif selection == "4":
+        while True:
+            try:
+                start_str = input("Enter start date (YYYY-MM-DD): ")
+                end_str = input("Enter end date (YYYY-MM-DD): ")
+                datetime.strptime(start_str, '%Y-%m-%d')
+                datetime.strptime(end_str, '%Y-%m-%d')
+                return start_str, end_str, f"{start_str} to {end_str}", f"{start_str} to {end_str}"
+            except ValueError:
+                print("Invalid date format. Please use YYYY-MM-DD.")
+    else:
+        weeks = DEFAULT_WEEKS
+
+    start_str, end_str = get_default_weekly_trend_dates(weeks=weeks)
+    return start_str, end_str, f"Last {weeks} Complete ISO Weeks", f"{start_str} to {end_str}"
+
+
 def get_selected_date_range(cli_start_date=None, cli_end_date=None, cli_all_months=False, property_id=None):
     """Presents a menu to select a date range and returns start_date, end_date, a display string, and a verbose date range string."""
     today = date.today()
@@ -594,6 +641,7 @@ def main():
     parser.add_argument('-r', '--report', type=str, help='Specify the report name.')
     parser.add_argument('-sd', '--start-date', type=str, help='Start date in YYYY-MM-DD format.')
     parser.add_argument('-ed', '--end-date', type=str, help='End date in YYYY-MM-DD format.')
+    parser.add_argument('-w', '--weeks', type=int, choices=[12, 26, 52], default=None, help='Number of complete ISO weeks for weekly trend reports (12, 26, or 52; default: 12).')
     parser.add_argument('--all-months', action='store_true', help='Run report for all available months.')
     parser.add_argument('-o', '--output-format', type=str, help='Output format (console, txt, csv, html, csv_html).')
     parser.add_argument('--run-all-properties-report', action='store_true', help='Run Session Source/Medium report for all properties.')
@@ -617,8 +665,8 @@ def main():
         selected_property_info = get_property_info_by_id(args.property_id)
         if not selected_property_info:
             return
-    elif args.report == 'all_properties_ai_traffic_report':
-        selected_property_info = {"display_name": "All Properties", "property_id": "all"}
+    elif args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report', 'all_properties_ai_weekly_trend_report', 'all_properties_traffic_summary_report'):
+        selected_property_info = {"display_name": "Account", "property_id": "all"}
 
     if args.run_all_reports:
         if not selected_property_info:
@@ -655,7 +703,12 @@ def main():
             else:
                 # Only ask for date range if it's not already determined (e.g., from 'P' or 'R' action)
                 if not start_date:
-                    start_date, end_date, _, verbose_date_range_str = get_selected_date_range(args.start_date, args.end_date, args.all_months, property_id=selected_property_info['property_id'])
+                    if selected_report['module'] == 'all_properties_ai_weekly_trend_report':
+                        start_date, end_date, _, verbose_date_range_str = get_selected_weekly_date_range(
+                            args.start_date, args.end_date, args.weeks, non_interactive=bool(args.report)
+                        )
+                    else:
+                        start_date, end_date, _, verbose_date_range_str = get_selected_date_range(args.start_date, args.end_date, args.all_months, property_id=selected_property_info['property_id'])
                 
                 if start_date == "all-months":
                     run_monthly_reports_for_property(selected_property_info, selected_report, google_auth, args.output_format, args.no_cache)
@@ -672,8 +725,8 @@ def main():
                     else:
                         print("Report generation failed.")
 
-            # If command-line args were used for both property and report, exit after one run
-            if args.property_id and args.report: return
+            # If command-line args were used for both property and report (or all-properties cross-property reports), exit after one run
+            if (args.property_id or args.report in ('all_properties_ai_traffic_report', 'all_properties_ai_trend_report', 'all_properties_ai_weekly_trend_report', 'all_properties_traffic_summary_report')) and args.report: return
 
             print("\n(R)un another report for this property")
             print("(P)run same report for another property")

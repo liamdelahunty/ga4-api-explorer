@@ -1,13 +1,28 @@
-from google.analytics.data_v1beta.types import RunReportRequest, DateRange, Dimension, Metric, FilterExpression, Filter
+from google.analytics.data_v1beta.types import (
+    RunReportRequest,
+    DateRange,
+    Dimension,
+    Metric,
+    FilterExpression,
+    Filter,
+    FilterExpressionList,
+)
+
+# Identification constants for AI traffic
+AI_REGEX = r"chatgpt|openai|perplexity|gemini\.google|anthropic|claude|copilot|bard\.google"
+AI_MEDIUM = "ai-assistant"
+ai_regex = AI_REGEX  # Backward compatibility alias
 
 def run_report(property_id, data_client, start_date, end_date):
     """
     Runs an AI Traffic Acquisition report.
-    This report filters traffic to show only known AI tools (e.g., ChatGPT, Gemini, Perplexity).
+    This report filters traffic to show known AI tools (e.g., ChatGPT, Gemini, Perplexity)
+    and traffic classified under the 'ai-assistant' medium.
+
+    AI traffic is identified by matching sessionMedium with 'ai-assistant' (EXACT)
+    or matching sessionSource with PARTIAL_REGEXP against AI_REGEX.
+    For full documentation on identification logic and covered agents, see resources/ai-traffic-identification-guide.md.
     """
-    
-    # Regex pattern for known AI tools
-    ai_regex = "chatgpt|openai|perplexity|gemini\\.google|anthropic|claude|copilot|bard\\.google"
 
     request = RunReportRequest(
         property=f"properties/{property_id}",
@@ -24,12 +39,27 @@ def run_report(property_id, data_client, start_date, end_date):
             Metric(name="conversions")
         ],
         dimension_filter=FilterExpression(
-            filter=Filter(
-                field_name="sessionSource",
-                string_filter=Filter.StringFilter(
-                    match_type=Filter.StringFilter.MatchType.PARTIAL_REGEXP,
-                    value=ai_regex
-                )
+            or_group=FilterExpressionList(
+                expressions=[
+                    FilterExpression(
+                        filter=Filter(
+                            field_name="sessionMedium",
+                            string_filter=Filter.StringFilter(
+                                match_type=Filter.StringFilter.MatchType.EXACT,
+                                value=AI_MEDIUM
+                            )
+                        )
+                    ),
+                    FilterExpression(
+                        filter=Filter(
+                            field_name="sessionSource",
+                            string_filter=Filter.StringFilter(
+                                match_type=Filter.StringFilter.MatchType.PARTIAL_REGEXP,
+                                value=AI_REGEX
+                            )
+                        )
+                    )
+                ]
             )
         ),
         date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
@@ -59,6 +89,8 @@ def run_report(property_id, data_client, start_date, end_date):
         "rows": [],
         "explanation": (
             "This report isolates traffic coming from known AI discovery tools and chatbots. "
+            f"AI data is gathered by filtering for sessions with the '{AI_MEDIUM}' medium "
+            f"or matching session sources against the regular expression: {AI_REGEX}. "
             "It helps track how 'Generative Engine Optimization' (GEO) is impacting your site traffic."
         )
     }

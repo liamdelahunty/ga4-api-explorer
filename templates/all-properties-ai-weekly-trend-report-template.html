@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title }} - All Properties</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        html { height: 100%; }
+        body { display: flex; flex-direction: column; min-height: 100vh; background-color: #f8f9fa; }
+        .card { box-shadow: 0 4px 6px rgba(0,0,0,0.06); border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 1.5rem; }
+        .kpi-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
+        .kpi-card .card-subtitle { font-size: 0.75rem; letter-spacing: 0.05em; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .agent-chip {
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 3px 12px;
+            margin: 2px 3px;
+            display: inline-block;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            background: #ffffff;
+            user-select: none;
+        }
+        .agent-chip:hover { border-color: #0d6efd; color: #0d6efd; }
+        .agent-chip.active { background-color: #0d6efd; color: #ffffff; border-color: #0d6efd; font-weight: 500; }
+        .table tfoot td { font-weight: bold; background-color: #f8f9fa !important; border-top: 2px solid #dee2e6; }
+        .chart-container { position: relative; height: 480px; width: 100%; }
+        .wow-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .wow-up { background-color: #d1e7dd; color: #0f5132; }
+        .wow-down { background-color: #f8d7da; color: #842029; }
+        .wow-flat { background-color: #e9ecef; color: #495057; }
+        .wow-strip {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 0.65rem 1rem;
+        }
+        #matrixTable th, #matrixTable td { white-space: nowrap; }
+    </style>
+</head>
+<body>
+
+<header class="navbar navbar-expand-lg navbar-light bg-light border-bottom mb-4">
+    <div class="container-fluid px-4">
+        <div class="d-flex flex-wrap align-items-baseline">
+            <h1 class="h3 mb-0 me-3">{{ report_title }}</h1>
+            <span class="badge bg-primary me-3">{{ week_count }}-Week ISO Trend Analysis</span>
+            <span class="text-muted">{{ date_range }}</span>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="https://github.com/liamdelahunty/ga4-api-explorer" target="_blank">GitHub</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<main class="container-fluid px-4 py-2 flex-grow-1">
+
+    <!-- KPI Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Properties with Traffic</h6>
+                    <h3 class="card-title mb-0 fw-bold" id="kpiProperties">{{ summary.total_properties }}</h3>
+                    <span class="text-muted small">{{ summary.total_ai_agents }} AI Agents</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Total Active Users</h6>
+                    <h3 class="card-title mb-0 fw-bold" id="kpiUsers">{{ summary.total_users }}</h3>
+                    <span class="text-muted small">{{ week_count }} ISO Weeks</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Latest Week Users ({{ summary.latest_week }})</h6>
+                    <h3 class="card-title mb-1 fw-bold">{{ summary.latest_week_users }}</h3>
+                    <span class="wow-badge wow-{{ summary.wow_users.direction }}">
+                        {% if summary.wow_users.direction == 'up' %}&#9650;{% elif summary.wow_users.direction == 'down' %}&#9660;{% else %}&#8212;{% endif %}
+                        {{ summary.wow_users.display }} WoW
+                    </span>
+                    <div class="text-muted small mt-1">vs {{ summary.prev_week_users }} ({{ summary.prev_week }})</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Latest Week Sessions ({{ summary.latest_week }})</h6>
+                    <h3 class="card-title mb-1 fw-bold">{{ summary.latest_week_sessions }}</h3>
+                    <span class="wow-badge wow-{{ summary.wow_sessions.direction }}">
+                        {% if summary.wow_sessions.direction == 'up' %}&#9650;{% elif summary.wow_sessions.direction == 'down' %}&#9660;{% else %}&#8212;{% endif %}
+                        {{ summary.wow_sessions.display }} WoW
+                    </span>
+                    <div class="text-muted small mt-1">vs {{ summary.prev_week_sessions }} ({{ summary.prev_week }})</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Top AI Agent</h6>
+                    <h3 class="card-title mb-0 fw-bold fs-5 text-truncate" id="kpiTopAgent" title="{{ summary.top_agent_name }}">{{ summary.top_agent_name }}</h3>
+                    <span class="text-muted small" id="kpiTopAgentSub">({{ summary.top_agent_users }} Users)</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle mb-2 text-muted text-uppercase">Top Property</h6>
+                    <h3 class="card-title mb-0 fw-bold fs-6 text-truncate" id="kpiTopProperty" title="{{ summary.top_property_name }}">{{ summary.top_property_name }}</h3>
+                    <span class="text-muted small" id="kpiTopPropertySub">({{ summary.top_property_users }} Users)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Trend Chart Card -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <!-- Filter & Selection Bar -->
+            <div class="row g-3 mb-3 align-items-end">
+                <div class="col-lg-5 col-md-6">
+                    <label for="propertySelect" class="form-label fw-bold">Select Property / View:</label>
+                    <select id="propertySelect" class="form-select form-select-lg">
+                        <option value="all" selected>All Properties (Aggregated Across All Properties)</option>
+                        <optgroup label="Individual Properties">
+                            {% for p in properties_list %}
+                            <option value="{{ p.property_id }}">{{ p.display_name }} ({{ p.total_users }} Active Users)</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-3">
+                    <label for="metricSelect" class="form-label fw-bold">Metric:</label>
+                    <select id="metricSelect" class="form-select form-select-lg">
+                        <option value="users" selected>Active Users</option>
+                        <option value="sessions">Sessions</option>
+                    </select>
+                </div>
+                <div class="col-lg-4 col-md-3 text-md-end">
+                    <button id="btnSelectAll" class="btn btn-sm btn-outline-primary me-1">Select All Agents</button>
+                    <button id="btnClearAll" class="btn btn-sm btn-outline-secondary">Clear</button>
+                </div>
+            </div>
+
+            <!-- Dynamic View WoW Summary Strip -->
+            <div id="dynamicWowStrip" class="wow-strip d-flex flex-wrap justify-content-between align-items-center mb-3 small">
+                <!-- Populated dynamically for selected property, metric & active agents -->
+            </div>
+
+            <!-- Agent Filter Chips -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-muted text-uppercase">Filter AI Agents (Click to toggle):</label>
+                <div id="agentChipsContainer" class="p-2 rounded bg-light border">
+                    <!-- Agent chips injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Chart Canvas -->
+            <div class="chart-container">
+                <canvas id="aiWeeklyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Breakdown Matrix Table Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold" id="tableHeaderTitle">AI Agent Weekly Breakdown - All Properties</h5>
+            <span class="text-muted small">Hover ISO week headers for Mon–Sun dates</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="matrixTable" class="table table-striped table-bordered align-middle">
+                    <!-- Table header and body injected dynamically -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Comparison Table Card (Overall Performance + WoW) -->
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">All Properties AI Weekly Performance Summary</h5>
+            <span class="text-muted small">{{ week_count }} ISO Weeks ({{ date_range }})</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="propertiesTable" class="table table-striped table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Latest Week ({{ summary.latest_week }}) Users</th>
+                            <th>Prev Week ({{ summary.prev_week }}) Users</th>
+                            <th>WoW Change (Users)</th>
+                            <th>Total Active Users</th>
+                            <th>Total Sessions</th>
+                            <th>Top AI Agent</th>
+                            <th>Top Agent Users</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in properties_list %}
+                        <tr>
+                            <td><strong>{{ p.display_name }}</strong></td>
+                            <td>{{ p.latest_week_users }}</td>
+                            <td>{{ p.prev_week_users }}</td>
+                            <td data-order="{{ p.wow_users.pct if p.wow_users.pct is not none else 999999 }}">
+                                <span class="wow-badge wow-{{ p.wow_users.direction }}">
+                                    {% if p.wow_users.direction == 'up' %}&#9650;{% elif p.wow_users.direction == 'down' %}&#9660;{% else %}&#8212;{% endif %}
+                                    {{ p.wow_users.display }}
+                                </span>
+                                <span class="text-muted small ms-1">({% if p.wow_users.diff > 0 %}+{% endif %}{{ p.wow_users.diff }})</span>
+                            </td>
+                            <td>{{ p.total_users }}</td>
+                            <td>{{ p.total_sessions }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ p.top_agent }}</span></td>
+                            <td>{{ p.top_agent_users }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explanation Box -->
+    <div class="mt-4 p-3 bg-light rounded border">
+        {{ explanation_html | safe }}
+    </div>
+
+</main>
+
+<footer class="mt-4 bg-light border-top py-4">
+    <div class="container text-center text-secondary">
+        <p class="mb-0">
+            Generated by <a href="https://github.com/liamdelahunty/ga4-api-explorer" target="_blank" class="text-decoration-none">ga4-api-explorer</a> &bull; Generated on {{ now }}
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    const rawData = {{ json_data | safe }};
+    const weeks = rawData.weeks || [];
+    const weekMeta = rawData.week_meta || {};
+    const latestWeek = rawData.latest_week || (weeks.length ? weeks[weeks.length - 1] : null);
+    const prevWeek = rawData.prev_week || (weeks.length >= 2 ? weeks[weeks.length - 2] : null);
+    const allAgentsList = rawData.agents || [];
+
+    const palette = [
+        '#10a37f', // OpenAI Green (ChatGPT)
+        '#d97706', // Anthropic Orange/Amber (Claude)
+        '#2563eb', // Google Blue (Gemini)
+        '#0891b2', // Perplexity Cyan/Teal
+        '#7c3aed', // Copilot Purple
+        '#e11d48', // Crimson
+        '#059669', // Emerald
+        '#d946ef', // Fuchsia
+        '#ea580c', // Dark Orange
+        '#475569', // Slate
+        '#4f46e5', // Indigo
+        '#14b8a6'  // Teal
+    ];
+
+    const agentColorMap = {};
+    allAgentsList.forEach((agent, idx) => {
+        agentColorMap[agent] = palette[idx % palette.length];
+    });
+
+    let activeAgents = new Set(allAgentsList);
+    let chartInstance = null;
+
+    function computeWow(curr, prev) {
+        const diff = curr - prev;
+        if (prev > 0) {
+            const pct = ((diff / prev) * 100).toFixed(1);
+            const sign = diff > 0 ? '+' : '';
+            const direction = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+            return { diff, display: `${sign}${pct}%`, direction };
+        }
+        if (curr > 0) {
+            return { diff, display: 'New', direction: 'up' };
+        }
+        return { diff: 0, display: '0.0%', direction: 'flat' };
+    }
+
+    function renderWowBadge(wow) {
+        const arrow = wow.direction === 'up' ? '&#9650;' : (wow.direction === 'down' ? '&#9660;' : '&#8212;');
+        return `<span class="wow-badge wow-${wow.direction}">${arrow} ${wow.display}</span>`;
+    }
+
+    function formatWeekRange(weekStr) {
+        const m = weekMeta[weekStr];
+        if (m && m.start && m.end) {
+            return `${m.start} to ${m.end}`;
+        }
+        return '';
+    }
+
+    function getCurrentPropertyAgentsData() {
+        const propId = document.getElementById('propertySelect').value;
+        if (propId === 'all') {
+            return rawData.all || {};
+        } else {
+            const pObj = (rawData.properties && rawData.properties[propId]) ? rawData.properties[propId] : null;
+            return pObj ? (pObj.agents || {}) : {};
+        }
+    }
+
+    function getCurrentPropertyDisplayName() {
+        const propSelect = document.getElementById('propertySelect');
+        return propSelect.options[propSelect.selectedIndex].text.split(' (')[0];
+    }
+
+    function updateDynamicWowStrip() {
+        const strip = document.getElementById('dynamicWowStrip');
+        const agentsData = getCurrentPropertyAgentsData();
+        const metric = document.getElementById('metricSelect').value;
+        const metricLabel = metric === 'users' ? 'Active Users' : 'Sessions';
+        const propName = getCurrentPropertyDisplayName();
+
+        let latestSum = 0;
+        let prevSum = 0;
+        Object.keys(agentsData).forEach(agent => {
+            if (!activeAgents.has(agent)) return;
+            if (latestWeek && agentsData[agent][latestWeek]) {
+                latestSum += Number(agentsData[agent][latestWeek][metric] || 0);
+            }
+            if (prevWeek && agentsData[agent][prevWeek]) {
+                prevSum += Number(agentsData[agent][prevWeek][metric] || 0);
+            }
+        });
+
+        const wow = computeWow(latestSum, prevSum);
+        const diffSign = wow.diff > 0 ? '+' : '';
+        const latestRange = latestWeek ? formatWeekRange(latestWeek) : '';
+        const prevRange = prevWeek ? formatWeekRange(prevWeek) : '';
+
+        strip.innerHTML = `
+            <div>
+                <strong>${propName}</strong> &mdash; Selected Agents (${metricLabel}) WoW:
+                <span class="ms-2"><strong>${latestWeek || '-'}</strong>${latestRange ? ` (${latestRange})` : ''}: <strong>${latestSum.toLocaleString()}</strong></span>
+                <span class="mx-2 text-muted">vs</span>
+                <span><strong>${prevWeek || '-'}</strong>${prevRange ? ` (${prevRange})` : ''}: <strong>${prevSum.toLocaleString()}</strong></span>
+            </div>
+            <div>
+                ${renderWowBadge(wow)}
+                <span class="text-muted ms-2">(${diffSign}${wow.diff.toLocaleString()} ${metricLabel})</span>
+            </div>
+        `;
+    }
+
+    function renderAgentChips() {
+        const agentsData = getCurrentPropertyAgentsData();
+        const availableAgents = Object.keys(agentsData).sort();
+        const container = document.getElementById('agentChipsContainer');
+        container.innerHTML = '';
+
+        if (availableAgents.length === 0) {
+            container.innerHTML = '<span class="text-muted small">No AI traffic recorded for this property.</span>';
+            return;
+        }
+
+        availableAgents.forEach(agent => {
+            const chip = document.createElement('div');
+            chip.className = 'agent-chip' + (activeAgents.has(agent) ? ' active' : '');
+            chip.setAttribute('data-agent', agent);
+            const dotColor = agentColorMap[agent] || '#6c757d';
+            chip.innerHTML = `<span class="legend-dot" style="background:${dotColor}"></span>${agent}`;
+
+            chip.addEventListener('click', () => {
+                if (activeAgents.has(agent)) {
+                    activeAgents.delete(agent);
+                } else {
+                    activeAgents.add(agent);
+                }
+                updateView();
+            });
+            container.appendChild(chip);
+        });
+    }
+
+    function updateChart() {
+        const agentsData = getCurrentPropertyAgentsData();
+        const metric = document.getElementById('metricSelect').value;
+        const metricLabel = metric === 'users' ? 'Active Users' : 'Sessions';
+        const availableAgents = Object.keys(agentsData).sort();
+
+        const datasets = [];
+        availableAgents.forEach(agent => {
+            if (!activeAgents.has(agent)) return;
+            const color = agentColorMap[agent] || '#0d6efd';
+            const dataPoints = weeks.map(w => {
+                const wData = agentsData[agent] && agentsData[agent][w];
+                return wData ? Number(wData[metric] || 0) : 0;
+            });
+
+            datasets.push({
+                label: agent,
+                data: dataPoints,
+                borderColor: color,
+                backgroundColor: color + '20',
+                borderWidth: 2.5,
+                tension: 0.25,
+                pointRadius: weeks.length > 26 ? 2 : 4,
+                pointHoverRadius: 6,
+                fill: false
+            });
+        });
+
+        const ctx = document.getElementById('aiWeeklyTrendChart').getContext('2d');
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: weeks,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 14,
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(items) {
+                                if (!items.length) return '';
+                                const w = items[0].label;
+                                const range = formatWeekRange(w);
+                                return range ? `${w} (${range})` : w;
+                            },
+                            label: function(context) {
+                                const idx = context.dataIndex;
+                                const curr = context.parsed.y;
+                                let wowSuffix = '';
+                                if (idx > 0) {
+                                    const prev = context.dataset.data[idx - 1];
+                                    const wow = computeWow(curr, prev);
+                                    wowSuffix = ` (${wow.display} WoW)`;
+                                }
+                                return ` ${context.dataset.label}: ${curr.toLocaleString()} ${metricLabel}${wowSuffix}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 0
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: metricLabel
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateTable() {
+        const agentsData = getCurrentPropertyAgentsData();
+        const metric = document.getElementById('metricSelect').value;
+        const metricLabel = metric === 'users' ? 'Active Users' : 'Sessions';
+        const propName = getCurrentPropertyDisplayName();
+        document.getElementById('tableHeaderTitle').innerText = `AI Agent Weekly Breakdown (${metricLabel}) - ${propName}`;
+
+        const availableAgents = Object.keys(agentsData).sort();
+        const table = document.getElementById('matrixTable');
+
+        let theadHtml = '<thead><tr><th>AI Agent</th>';
+        weeks.forEach(w => {
+            const range = formatWeekRange(w);
+            theadHtml += `<th title="${range}">${w}</th>`;
+        });
+        theadHtml += '<th>WoW &Delta;</th><th>WoW %</th><th>Total</th></tr></thead>';
+
+        const colTotals = new Array(weeks.length).fill(0);
+        let grandTotal = 0;
+
+        let tbodyHtml = '<tbody>';
+        if (availableAgents.length === 0) {
+            tbodyHtml += `<tr><td colspan="${weeks.length + 4}" class="text-center text-muted py-4">No AI traffic recorded for this property in the selected period.</td></tr>`;
+        } else {
+            availableAgents.forEach(agent => {
+                let rowSum = 0;
+                const dotColor = agentColorMap[agent] || '#6c757d';
+                tbodyHtml += `<tr><td><strong><span class="legend-dot" style="background:${dotColor}"></span>${agent}</strong></td>`;
+
+                const rowVals = [];
+                weeks.forEach((w, idx) => {
+                    const wData = agentsData[agent] && agentsData[agent][w];
+                    const val = wData ? Number(wData[metric] || 0) : 0;
+                    rowVals.push(val);
+                    rowSum += val;
+                    colTotals[idx] += val;
+                    tbodyHtml += `<td>${val.toLocaleString()}</td>`;
+                });
+
+                const latestVal = rowVals.length >= 1 ? rowVals[rowVals.length - 1] : 0;
+                const prevVal = rowVals.length >= 2 ? rowVals[rowVals.length - 2] : 0;
+                const wow = computeWow(latestVal, prevVal);
+                const diffSign = wow.diff > 0 ? '+' : '';
+
+                grandTotal += rowSum;
+                tbodyHtml += `<td>${diffSign}${wow.diff.toLocaleString()}</td>`;
+                tbodyHtml += `<td>${renderWowBadge(wow)}</td>`;
+                tbodyHtml += `<td class="table-primary fw-bold">${rowSum.toLocaleString()}</td></tr>`;
+            });
+        }
+        tbodyHtml += '</tbody>';
+
+        const totalLatest = colTotals.length >= 1 ? colTotals[colTotals.length - 1] : 0;
+        const totalPrev = colTotals.length >= 2 ? colTotals[colTotals.length - 2] : 0;
+        const totalWow = computeWow(totalLatest, totalPrev);
+        const totalDiffSign = totalWow.diff > 0 ? '+' : '';
+
+        let tfootHtml = '<tfoot><tr><td>Total (All Agents)</td>';
+        colTotals.forEach(val => tfootHtml += `<td>${val.toLocaleString()}</td>`);
+        tfootHtml += `<td>${totalDiffSign}${totalWow.diff.toLocaleString()}</td>`;
+        tfootHtml += `<td>${renderWowBadge(totalWow)}</td>`;
+        tfootHtml += `<td class="table-primary">${grandTotal.toLocaleString()}</td></tr></tfoot>`;
+
+        table.innerHTML = theadHtml + tbodyHtml + tfootHtml;
+    }
+
+    function updateView() {
+        renderAgentChips();
+        updateDynamicWowStrip();
+        updateChart();
+        updateTable();
+    }
+
+    document.getElementById('propertySelect').addEventListener('change', () => {
+        const agentsData = getCurrentPropertyAgentsData();
+        activeAgents = new Set(Object.keys(agentsData));
+        updateView();
+    });
+
+    document.getElementById('metricSelect').addEventListener('change', () => {
+        updateView();
+    });
+
+    document.getElementById('btnSelectAll').addEventListener('click', () => {
+        const agentsData = getCurrentPropertyAgentsData();
+        activeAgents = new Set(Object.keys(agentsData));
+        updateView();
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+        activeAgents.clear();
+        updateView();
+    });
+
+    $(document).ready(function() {
+        $('#propertiesTable').DataTable({
+            pageLength: 10,
+            order: [[4, 'desc']], // Sort by Total Active Users descending
+            language: { search: "Filter properties:" }
+        });
+        updateView();
+    });
+</script>
+
+</body>
+</html>
